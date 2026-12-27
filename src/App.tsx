@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
+import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import { LanguageProvider } from './context/LanguageContext';
@@ -31,6 +32,7 @@ export default function App() {
   const isPortalSubdomain = host.startsWith('admin.') || host.startsWith('dept.');
 
   return (
+    <MotionConfig reducedMotion="user">
     <ThemeProvider>
           <Router>
             <AuthProvider>
@@ -102,5 +104,6 @@ export default function App() {
             </AuthProvider>
           </Router>
     </ThemeProvider>
+    </MotionConfig>
   );
 }

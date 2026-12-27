@@ -58,15 +58,15 @@
  * │ - Sends to Nazar AI bot                                 │
  * │                                                           │
  * │ Twilio sends to backend:                                │
- * │ - Latitude parameter (e.g., 28.6315)                   │
- * │ - Longitude parameter (e.g., 77.2167)                  │
+ * │ - Latitude parameter (e.g., 12.9756)                   │
+ * │ - Longitude parameter (e.g., 77.6050)                  │
  * │                                                           │
  * │ Backend processes:                                       │
  * │ 1. Receives location coordinates                         │
  * │ 2. Reverse-geocodes (lat/lng → human-readable address)  │
  * │ 3. Uses OpenStreetMap Nominatim API (free service)      │
- * │ 4. Gets full address: "Connaught Place, New Delhi,      │
- * │    Delhi, India"                                         │
+ * │ 4. Gets full address: "MG Road, Bengaluru,             │
+ * │    Karnataka, India"                                     │
  * │ 5. Creates report with:                                 │
  * │    - Image (base64 encoded)                             │
  * │    - Description                                        │
@@ -181,8 +181,8 @@
  * │    - From: whatsapp:+919628993700                      │
  * │    - Body: "Check this pothole"                         │
  * │    - MediaUrl0: https://media.twilio.com/.../image.jpg │
- * │    - Latitude: 28.6315 (if location shared)             │
- * │    - Longitude: 77.2167 (if location shared)            │
+ * │    - Latitude: 12.9756 (if location shared)             │
+ * │    - Longitude: 77.6050 (if location shared)            │
  * │                                                           │
  * │ 2. Citizen Lookup                                        │
  * │    - Normalize phone: 919628993700                      │
@@ -329,8 +329,8 @@ curl -X POST http://localhost:5000/api/whatsapp/webhook \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "From=whatsapp:%2B919628993700" \
   -d "Body=" \
-  -d "Latitude=28.6315" \
-  -d "Longitude=77.2167"
+  -d "Latitude=12.9756" \
+  -d "Longitude=77.6050"
 
 # Response: Report created confirmation with ID
 */

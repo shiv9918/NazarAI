@@ -1,6 +1,9 @@
+import { departmentLabel } from '../utils/departments';
+import PortalHero from '../components/PortalHero';
+import IssueImage from '../components/IssueImage';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, MapPin, Clock, CheckCircle2, ChevronRight, Phone, AlertCircle, ImageIcon } from 'lucide-react';
+import { Search, MapPin, Clock, CheckCircle2, ChevronRight, Phone, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -114,30 +117,28 @@ export default function TrackIssue() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">{t('track_complaint_title')}</h1>
-        <p className="mt-2 text-slate-600 dark:text-slate-400">{t('track_complaint_subtitle')}</p>
-      </div>
-
-      <div className="mt-10 flex gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-          <input
-            type="text"
-            value={searchId}
-            onChange={(e) => setSearchId(e.target.value)}
-            placeholder={t('complaint_id_placeholder')}
-            className="w-full rounded-2xl border border-slate-200 bg-white py-4 pl-12 pr-4 focus:border-blue-500 focus:outline-none shadow-sm dark:bg-slate-900 dark:border-slate-800 dark:text-white dark:placeholder-slate-500"
-          />
+    <div>
+      <PortalHero title={t('track_complaint_title')} subtitle={t('track_complaint_subtitle')}>
+        <div className="flex max-w-2xl flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+            <input
+              type="text"
+              value={searchId}
+              onChange={(e) => setSearchId(e.target.value)}
+              aria-label={t('complaint_id')}
+              placeholder={t('complaint_id_placeholder')}
+              className="w-full rounded-2xl border-2 border-transparent bg-white text-lg text-slate-900 py-4 pl-12 pr-4 shadow-sm dark:bg-slate-900 dark:border-slate-800 dark:text-white dark:placeholder-slate-500"
+            />
+          </div>
+          <button
+            onClick={() => handleSearch()}
+            className="cta"
+          >
+            {t('track_button')}
+          </button>
         </div>
-        <button
-          onClick={handleSearch}
-          className="rounded-2xl bg-blue-600 px-8 py-4 font-bold text-white shadow-lg hover:bg-blue-700"
-        >
-          {t('track_button')}
-        </button>
-      </div>
+      </PortalHero>
 
       {/* Only show complaints slider if no complaint is selected */}
       {!complaint && (
@@ -156,29 +157,29 @@ export default function TrackIssue() {
               {complaints.map((item) => (
                 <div
                   key={item.id || item.complaintCode}
-                  className="flex w-full bg-white rounded-3xl border border-slate-100 p-6 shadow-md items-center gap-6 dark:bg-slate-900 dark:border-slate-800"
+                  className="flex w-full flex-wrap sm:flex-nowrap bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 items-center gap-4 sm:gap-6 dark:bg-slate-900 dark:border-slate-800"
                 >
                   {/* Image */}
-                  <div className="flex-shrink-0 h-24 w-24 rounded-2xl overflow-hidden bg-slate-100 flex items-center justify-center">
-                    {item.imageUrl ? (
-                      <img src={item.imageUrl} alt={item.type} className="h-full w-full object-cover" />
-                    ) : (
-                      <ImageIcon className="text-slate-300" size={40} />
-                    )}
+                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl">
+                    <IssueImage src={item.imageUrl} type={item.type} className="h-full w-full" />
                   </div>
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-blue-400 tracking-widest mb-1">#{(item.complaintCode || item.id)?.slice(-6).toUpperCase()}</div>
-                    <div className="text-lg font-bold text-slate-900 dark:text-white mb-1 capitalize">{item.type || '—'}</div>
+                    <div className="text-lg font-bold text-slate-900 dark:text-white mb-1 capitalize">{item.type?.replace(/_/g, ' ') || '—'}</div>
                     <div className="flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400">
                       <MapPin size={16} className="inline-block mr-1" />
                       {item.location || '-'}
                     </div>
                   </div>
                   {/* Status + Button */}
-                  <div className="flex flex-col items-end gap-3">
-                    <span className="rounded-full bg-slate-100 px-4 py-1 text-xs font-bold text-slate-500 tracking-wide mb-2" style={{ letterSpacing: '0.05em' }}>
-                      {item.status?.toUpperCase()}
+                  <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:flex-col sm:items-end">
+                    <span className={`rounded-lg px-3 py-1 text-sm font-medium capitalize ${
+                      item.status === 'resolved' ? 'bg-emerald-100 text-emerald-700' :
+                      item.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
+                      'bg-slate-100 text-slate-700'
+                    }`}>
+                      {item.status?.replace(/_/g, ' ')}
                     </span>
                     <button
                       onClick={() => {
@@ -186,9 +187,9 @@ export default function TrackIssue() {
                         setSearchId(targetId);
                         handleSearch(targetId);
                       }}
-                      className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-700 transition"
+                      className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-base font-bold text-white hover:bg-blue-700 transition"
                     >
-                      TRACK <ChevronRight size={18} />
+                      {t('track_button')} <ChevronRight size={18} />
                     </button>
                   </div>
                 </div>
@@ -224,10 +225,10 @@ export default function TrackIssue() {
             </button>
           </div>
           {/* Status Card */}
-          <div className="rounded-3xl bg-white p-8 shadow-xl border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
+          <div className="rounded-3xl bg-white p-5 sm:p-8 shadow-xl border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-widest dark:text-slate-500">{t('complaint_id')}</div>
+                <div className="text-xs font-bold text-slate-400 capitalize dark:text-slate-500">{t('complaint_id')}</div>
                 <div className="text-2xl font-black text-slate-900 dark:text-white">{complaint.complaintCode || complaint.id}</div>
               </div>
               <div className="rounded-full bg-blue-50 px-4 py-2 text-sm font-bold text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">
@@ -245,7 +246,7 @@ export default function TrackIssue() {
                   <MapPin size={20} />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-slate-400 uppercase dark:text-slate-500">{t('location_label')}</div>
+                  <div className="text-xs font-bold text-slate-400 capitalize dark:text-slate-500">{t('location_label')}</div>
                   <div className="font-bold text-slate-900 dark:text-white">{complaint.location}</div>
                 </div>
               </div>
@@ -254,8 +255,8 @@ export default function TrackIssue() {
                   <AlertCircle size={20} />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-slate-400 uppercase dark:text-slate-500">{t('department_label')}</div>
-                  <div className="font-bold text-slate-900 dark:text-white">{complaint.department}</div>
+                  <div className="text-xs font-bold text-slate-400 capitalize dark:text-slate-500">{t('department_label')}</div>
+                  <div className="font-bold text-slate-900 dark:text-white">{departmentLabel(complaint.department, t)}</div>
                 </div>
               </div>
             </div>
@@ -263,7 +264,7 @@ export default function TrackIssue() {
 
           {/* Proof Images Section */}
           {complaint.status === 'resolved' && complaint.proofImageUrl && (
-            <div className="rounded-3xl bg-white p-8 shadow-xl border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
+            <div className="rounded-3xl bg-white p-5 sm:p-8 shadow-xl border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
               <h3 className="mb-6 text-lg font-bold text-slate-900 flex items-center gap-2 dark:text-white">
                 <CheckCircle2 className="text-emerald-600 dark:text-emerald-400" size={20} />
                 {t('resolution_proof')}
@@ -273,7 +274,7 @@ export default function TrackIssue() {
                   <img 
                     src={complaint.proofImageUrl} 
                     alt="Resolution proof" 
-                    className="w-full h-96 object-cover"
+                    className="w-full h-64 sm:h-96 object-cover"
                   />
                 </div>
                 <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 font-bold">
@@ -285,7 +286,7 @@ export default function TrackIssue() {
           )}
 
           {/* Timeline */}
-          <div className="rounded-3xl bg-white p-8 shadow-xl border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
+          <div className="rounded-3xl bg-white p-5 sm:p-8 shadow-xl border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
             <h3 className="mb-8 text-lg font-bold text-slate-900 dark:text-white">{t('complaint_journey')}</h3>
             <div className="space-y-8">
               {complaint.timeline.map((item: any, i: number) => (

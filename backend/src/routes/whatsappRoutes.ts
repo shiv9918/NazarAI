@@ -640,7 +640,7 @@ function buildMissingRequirementMessage(hasMedia: boolean, hasAddress: boolean, 
     missing.push('latitude,longitude coordinates');
   }
 
-  return `Thanks! I still need: ${missing.join(', ')}. Please send remaining details. Example: Address: Connaught Place, Delhi Location: 28.6315,77.2167`;
+  return `Thanks! I still need: ${missing.join(', ')}. Please send remaining details. Example: Address: MG Road, Bengaluru Location: 12.9756,77.6050`;
 }
 
 // Once we have a photo + location from the citizen, this actually creates the report:

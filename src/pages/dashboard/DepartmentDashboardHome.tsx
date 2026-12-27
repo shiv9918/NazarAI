@@ -1,3 +1,6 @@
+import { departmentLabel } from '../../utils/departments';
+import PortalHero from '../../components/PortalHero';
+import IssueImage from '../../components/IssueImage';
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, ArrowUpRight, X, Calendar, Info, Maximize2, Upload, Search, AlertTriangle } from 'lucide-react';
@@ -294,45 +297,41 @@ export default function DepartmentDashboardHome() {
     <div className="space-y-8">
       {/* Issues Section */}
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h3 className="text-xl font-black text-slate-900 dark:text-white">
-              {user?.department ? `${user.department} ${t('department_issues')}` : t('all_issues')}
-            </h3>
-            <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-              Horizontal issue view aligned with municipal dashboard
-            </p>
-          </div>
-          <div className="text-sm font-bold text-slate-500 dark:text-slate-400">
-            Showing {filteredIssues.length} of {issues.length}
-          </div>
-        </div>
+        <PortalHero
+          title={user?.department ? departmentLabel(user.department, t) : t('all_issues')}
+          subtitle="Horizontal issue view aligned with municipal dashboard"
+          aside={(
+            <div className="rounded-2xl bg-white px-4 py-2.5 font-bold text-slate-900">
+              Showing {filteredIssues.length} of {issues.length}
+            </div>
+          )}
+        />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">All Complaints</p>
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">All Complaints</p>
             <p className="mt-2 text-3xl font-black text-slate-900 dark:text-white">{filteredIssues.length}</p>
           </div>
           <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Today's Complaints</p>
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Today's Complaints</p>
             <p className="mt-2 text-3xl font-black text-slate-900 dark:text-white">{todaysComplaints}</p>
           </div>
           <div className="rounded-3xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm dark:border-emerald-900/60 dark:bg-emerald-900/10">
-            <p className="text-xs font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400">Resolved Complaints</p>
+            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Resolved Complaints</p>
             <p className="mt-2 text-3xl font-black text-emerald-700 dark:text-emerald-300">{resolvedComplaints}</p>
           </div>
           <div className="rounded-3xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm dark:border-amber-900/60 dark:bg-amber-900/10">
-            <p className="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Re-Complained</p>
+            <p className="text-sm font-medium text-amber-700 dark:text-amber-400">Re-Complained</p>
             <p className="mt-2 text-3xl font-black text-amber-700 dark:text-amber-300">{recomplainedComplaints}</p>
           </div>
         </div>
 
         {criticalFlagIssues.length > 0 && (
-          <div className="rounded-3xl border border-rose-200 bg-rose-50/40 p-5 shadow-sm dark:border-rose-900/60 dark:bg-rose-900/10">
+          <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-rose-900/60 dark:bg-rose-900/10">
             <div className="mb-4">
               <h4 className="text-2xl font-black text-rose-700 dark:text-rose-300">Critical Flags</h4>
               <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                Unresolved issues that breached 48-hour SLA for {user?.department || 'department'}
+                Unresolved issues that breached 48-hour SLA for {user?.department ? departmentLabel(user.department, t) : 'department'}
               </p>
             </div>
 
@@ -343,18 +342,18 @@ export default function DepartmentDashboardHome() {
                   <button
                     key={issue.id}
                     onClick={() => setSelectedIssue(issue)}
-                    className="group w-full rounded-3xl border border-rose-200/70 bg-white/85 p-4 text-left transition hover:border-rose-300 hover:bg-white dark:border-rose-900/40 dark:bg-slate-900/60 dark:hover:border-rose-800"
+                    className="group w-full rounded-3xl border border-slate-200 bg-white p-4 text-left transition hover:border-rose-300 hover:bg-white dark:border-rose-900/40 dark:bg-slate-900/60 dark:hover:border-rose-800"
                   >
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                       <div className="space-y-3">
                         <div className="flex items-start gap-2">
                           <AlertTriangle size={20} className="mt-0.5 text-rose-500" />
-                          <h5 className="text-2xl font-black leading-tight text-rose-700 dark:text-rose-300">
-                            {(issue.department || '').toUpperCase()} - {issue.location || 'Unknown location'}
+                          <h5 className="text-lg font-bold leading-snug text-slate-900 dark:text-white">
+                            {departmentLabel(issue.department, t)} - {issue.location || 'Unknown location'}
                           </h5>
                         </div>
 
-                        <p className="text-lg font-semibold capitalize text-rose-600 dark:text-rose-300">
+                        <p className="font-semibold capitalize text-rose-600 dark:text-rose-300">
                           {String(issue.type || '').replace('_', ' ')} | {formatUnresolvedDuration(sourceDate)}
                         </p>
 
@@ -362,7 +361,7 @@ export default function DepartmentDashboardHome() {
                           Reported by: {issue.citizenName || 'Citizen'} | ID #{String(issue.id).slice(-4)}
                         </p>
 
-                        <div className="flex flex-wrap gap-2 text-xs font-black uppercase tracking-wider">
+                        <div className="flex flex-wrap gap-2 text-xs font-black capitalize">
                           {issue.isOverdue && (
                             <span className="rounded-full bg-rose-100 px-3 py-1 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
                               SLA Breached
@@ -375,18 +374,13 @@ export default function DepartmentDashboardHome() {
                             Severity: {issue.severity || 0}
                           </span>
                           <span className="rounded-full bg-slate-200 px-3 py-1 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-                            Status: {issue.status}
+                            Status: {String(issue.status).replace(/_/g, ' ')}
                           </span>
                         </div>
                       </div>
 
-                      <div className="h-28 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 lg:w-72 dark:border-slate-700 dark:bg-slate-800">
-                        <img
-                          src={issue.imageUrl || `https://picsum.photos/seed/${issue.type}-${issue.id}/600/320`}
-                          alt={issue.type || 'Issue image'}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          referrerPolicy="no-referrer"
-                        />
+                      <div className="h-28 w-full shrink-0 overflow-hidden rounded-2xl bg-slate-100 lg:w-52 dark:border-slate-700 dark:bg-slate-800">
+                        <IssueImage src={issue.imageUrl} type={issue.type} className="h-full w-full transition-transform duration-300 group-hover:scale-105" />
                       </div>
                     </div>
                   </button>
@@ -405,9 +399,9 @@ export default function DepartmentDashboardHome() {
               <button
                 key={tab.key}
                 onClick={() => setActiveSection(tab.key as 'all' | 'today')}
-                className={`rounded-full px-4 py-2 text-xs font-black uppercase tracking-wider transition ${
+                className={`rounded-full px-4 py-2 text-xs font-black capitalize transition ${
                   activeSection === tab.key
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200 dark:shadow-blue-900/30'
+                    ? 'bg-blue-600 text-white shadow-md'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
@@ -439,9 +433,9 @@ export default function DepartmentDashboardHome() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
+            <table className="stack-table min-w-full">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-widest text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <tr className="border-b border-slate-200 text-left text-xs capitalize text-slate-500 dark:border-slate-800 dark:text-slate-400">
                   <th className="px-3 py-3">Complaint ID</th>
                   <th className="px-3 py-3">Timer</th>
                   <th className="px-3 py-3">Issue</th>
@@ -468,15 +462,15 @@ export default function DepartmentDashboardHome() {
                         key={issue.id}
                         className={`border-b border-slate-100 transition hover:bg-slate-50 dark:border-slate-800/70 dark:hover:bg-slate-800/50 ${issue.isOverdue ? 'bg-rose-50/70 dark:bg-rose-900/10' : ''}`}
                       >
-                        <td className="px-3 py-4">
+                        <td data-label="Complaint ID" className="px-3 py-4">
                           <div className="font-black text-slate-900 dark:text-white">{issue.complaintCode || issue.complaintNumber || issue.id}</div>
                           {isRecomplaint && (
-                            <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                            <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black capitalize text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
                               Re-Complained
                             </span>
                           )}
                         </td>
-                        <td className="px-3 py-4">
+                        <td data-label="Timer" className="px-3 py-4">
                           {issue.status === 'resolved' ? (
                             <span className="font-semibold text-emerald-600 dark:text-emerald-400">Resolved</span>
                           ) : issue.isOverdue ? (
@@ -485,15 +479,15 @@ export default function DepartmentDashboardHome() {
                             <span className="font-mono font-semibold text-blue-700 dark:text-blue-300">{formatTimer(issue.timeLeftMs)}</span>
                           )}
                         </td>
-                        <td className="px-3 py-4 font-semibold capitalize text-slate-700 dark:text-slate-200">{String(issue.type || '').replace('_', ' ')}</td>
-                        <td className="px-3 py-4 text-slate-600 dark:text-slate-300">
+                        <td data-label="Issue" className="px-3 py-4 font-semibold capitalize text-slate-700 dark:text-slate-200">{String(issue.type || '').replace('_', ' ')}</td>
+                        <td data-label="Location" data-wide className="px-3 py-4 text-slate-600 dark:text-slate-300">
                           <div className="flex items-start gap-2">
                             <MapPin size={14} className="mt-0.5 text-blue-500" />
                             <span>{issue.ward ? `${issue.ward}, ` : ''}{issue.location || 'N/A'}</span>
                           </div>
                         </td>
-                        <td className="px-3 py-4">
-                          <span className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${
+                        <td data-label="Severity" className="px-3 py-4">
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-black capitalize ${
                             isCriticalFlag
                               ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300'
                               : issue.severity >= 5
@@ -503,8 +497,8 @@ export default function DepartmentDashboardHome() {
                             {isCriticalFlag ? 'Critical' : issue.severity >= 5 ? 'High' : 'Normal'}
                           </span>
                         </td>
-                        <td className="px-3 py-4">
-                          <span className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${
+                        <td data-label="Status" className="px-3 py-4">
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-black capitalize ${
                             issue.status === 'resolved'
                               ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
                               : issue.status === 'in_progress'
@@ -514,7 +508,7 @@ export default function DepartmentDashboardHome() {
                             {issue.status === 'resolved' ? 'Resolved' : issue.status === 'in_progress' ? 'In Progress' : 'Pending'}
                           </span>
                         </td>
-                        <td className="px-3 py-4 text-slate-600 dark:text-slate-300">
+                        <td data-label="Reported" className="px-3 py-4 text-slate-600 dark:text-slate-300">
                           {new Date(issue.reportedAt || issue.createdAt || new Date()).toLocaleDateString('en-IN')}
                         </td>
                         <td className="px-3 py-4 text-right">
@@ -545,7 +539,7 @@ export default function DepartmentDashboardHome() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl border border-slate-200 dark:border-slate-800"
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800"
             >
               {/* Close Button */}
               <button
@@ -563,16 +557,11 @@ export default function DepartmentDashboardHome() {
                       className="relative h-64 w-full rounded-3xl overflow-hidden shadow-inner bg-slate-100 dark:bg-slate-800 cursor-zoom-in group/img"
                       onClick={() => setShowFullImage(true)}
                     >
-                      <img
-                        src={selectedIssue.imageUrl || `https://picsum.photos/seed/${selectedIssue.type}-${selectedIssue.id}/600/400`}
-                        alt={selectedIssue.type}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover/img:scale-105"
-                        referrerPolicy="no-referrer"
-                      />
+                      <IssueImage src={selectedIssue.imageUrl} type={selectedIssue.type} className="h-full w-full transition-transform duration-500 group-hover/img:scale-105" />
                       <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/20 transition-colors flex items-center justify-center opacity-0 group-hover/img:opacity-100">
                         <Maximize2 className="text-white" size={32} />
                       </div>
-                      <div className={`absolute top-4 left-4 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest shadow-lg ${
+                      <div className={`absolute top-4 left-4 px-4 py-1.5 rounded-full text-xs font-black capitalize shadow-lg ${
                         selectedIssue.severity >= 8 ? 'bg-rose-500 text-white' :
                         selectedIssue.severity >= 5 ? 'bg-amber-500 text-white' :
                         'bg-blue-500 text-white'
@@ -582,7 +571,7 @@ export default function DepartmentDashboardHome() {
                     </div>
 
                     <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                      <h5 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">{t('description')}</h5>
+                      <h5 className="text-xs font-black text-slate-400 capitalize mb-3">{t('description')}</h5>
                       <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed font-medium">
                         {selectedIssue.description || t('no_description_provided')}
                       </p>
@@ -593,7 +582,7 @@ export default function DepartmentDashboardHome() {
                       <div className="p-6 rounded-3xl bg-amber-50/50 dark:bg-amber-900/10 border border-amber-100/50 dark:border-amber-800/20">
                         <div className="flex items-center gap-2 mb-3">
                           <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-                          <h5 className="text-xs font-black text-amber-600 dark:text-amber-400 uppercase tracking-widest">Citizen Feedback</h5>
+                          <h5 className="text-xs font-black text-amber-600 dark:text-amber-400 capitalize">Citizen Feedback</h5>
                         </div>
                         <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed font-medium">
                           {selectedIssue.citizen_feedback}
@@ -628,11 +617,11 @@ export default function DepartmentDashboardHome() {
                           <MapPin size={20} />
                         </div>
                         <div>
-                          <h6 className="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-1">{t('location')}</h6>
+                          <h6 className="text-xs font-black text-blue-400 capitalize mb-1">{t('location')}</h6>
                           <p className="text-sm font-bold text-slate-900 dark:text-white">
                             {selectedIssue.ward ? `${selectedIssue.ward}, ` : ''}{selectedIssue.location}
                           </p>
-                          <p className="text-[10px] font-medium text-slate-500 mt-1">
+                          <p className="text-xs font-medium text-slate-500 mt-1">
                             {selectedIssue.lat.toFixed(6)}, {selectedIssue.lng.toFixed(6)}
                           </p>
                         </div>
@@ -643,7 +632,7 @@ export default function DepartmentDashboardHome() {
                           <Calendar size={20} />
                         </div>
                         <div>
-                          <h6 className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1">{t('reported_on')}</h6>
+                          <h6 className="text-xs font-black text-indigo-400 capitalize mb-1">{t('reported_on')}</h6>
                           <p className="text-sm font-bold text-slate-900 dark:text-white">
                             {new Date(selectedIssue.reportedAt || selectedIssue.createdAt || new Date()).toLocaleDateString('en-IN', {
                               day: 'numeric',
@@ -661,9 +650,9 @@ export default function DepartmentDashboardHome() {
                           <Info size={20} />
                         </div>
                         <div>
-                          <h6 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{t('department')}</h6>
-                          <p className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                            {selectedIssue.department}
+                          <h6 className="text-xs font-black text-slate-400 capitalize mb-1">{t('department')}</h6>
+                          <p className="text-sm font-bold text-slate-900 dark:text-white capitalize">
+                            {departmentLabel(selectedIssue.department, t)}
                           </p>
                         </div>
                       </div>
@@ -673,7 +662,7 @@ export default function DepartmentDashboardHome() {
                           <Info size={20} />
                         </div>
                         <div>
-                          <h6 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Citizen Contact</h6>
+                          <h6 className="text-xs font-black text-slate-400 capitalize mb-1">Citizen Contact</h6>
                           <p className="text-sm font-bold text-slate-900 dark:text-white">
                             {selectedIssue.citizenName || 'Unknown Citizen'}
                           </p>
@@ -685,16 +674,16 @@ export default function DepartmentDashboardHome() {
                     </div>
 
                     <div className="pt-4 space-y-3">
-                      <h5 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Update Status</h5>
+                      <h5 className="text-xs font-black text-slate-400 capitalize mb-1">Update Status</h5>
                       <div className="grid grid-cols-3 gap-2">
                         {['reported', 'in_progress', 'resolved'].map((status) => (
                           <button
                             key={status}
                             disabled={updatingStatus || selectedIssue.status === status}
                             onClick={() => handleStatusChangeClick(status)}
-                            className={`py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all ${
+                            className={`py-2 rounded-xl text-xs font-black capitalize transition-all ${
                               selectedIssue.status === status
-                                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-blue-900/20'
+                                ? 'bg-blue-600 text-white shadow-lg'
                                 : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700'
                             } disabled:opacity-50`}
                           >
@@ -704,7 +693,7 @@ export default function DepartmentDashboardHome() {
                       </div>
                       <button 
                         onClick={() => setSelectedIssue(null)}
-                        className="w-full py-4 mt-4 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black text-sm uppercase tracking-widest hover:opacity-90 transition-opacity"
+                        className="w-full py-4 mt-4 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black text-sm capitalize hover:opacity-90 transition-opacity"
                       >
                         {t('close')}
                       </button>
@@ -754,7 +743,7 @@ export default function DepartmentDashboardHome() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl border border-slate-200 dark:border-slate-800 p-8"
+              className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-8"
             >
               <button
                 onClick={() => {
@@ -813,7 +802,7 @@ export default function DepartmentDashboardHome() {
               )}
 
               <div className="mb-6">
-                <label className="mb-2 block text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                <label className="mb-2 block text-sm font-medium text-slate-500 dark:text-slate-400">
                   Resolution notes (mandatory)
                 </label>
                 <textarea

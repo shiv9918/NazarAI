@@ -240,7 +240,7 @@ export default function WeatherAlert() {
     <motion.div
       initial={{ height: 0, opacity: 0 }}
       animate={{ height: 'auto', opacity: 1 }}
-      className={`border-b ${styles.container}`}
+      className={`rounded-2xl border ${styles.container}`}
     >
       <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between flex-wrap gap-3">
@@ -248,7 +248,7 @@ export default function WeatherAlert() {
             <div className={`flex h-9 w-9 items-center justify-center rounded-full ${styles.icon}`}>
               {activeDepartmentNotification ? <BellRing size={18} /> : <CloudRain size={18} />}
             </div>
-            <p className={`text-sm font-semibold ${styles.text}`}>{primaryText}</p>
+            <p className={`text-base font-semibold ${styles.text}`}>{primaryText}</p>
           </div>
 
           <div className="flex items-center gap-2">

@@ -43,7 +43,7 @@ Example local URL via ngrok:
 - Attach one image.
 - Include address and coordinates in text, for example:
 
-`Location: Connaught Place, New Delhi 28.6315,77.2167`
+`Location: MG Road, Bengaluru 12.9756,77.6050`
 
 ### What backend does
 

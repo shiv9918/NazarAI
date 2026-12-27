@@ -1,6 +1,9 @@
+import { departmentLabel } from '../utils/departments';
+import PortalHero from '../components/PortalHero';
+import IssueImage from '../components/IssueImage';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { List, CheckCircle, Clock, AlertTriangle, Eye, ArrowRight, MapPin, Award, LogOut, ThumbsUp, RotateCcw, X, ImageIcon } from 'lucide-react';
+import { Camera, List, CheckCircle, Clock, AlertTriangle, Eye, ArrowRight, MapPin, Award, LogOut, ThumbsUp, RotateCcw, X, ImageIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -198,61 +201,49 @@ export default function CitizenDashboard() {
   }, []);
 
   return (
-    <div className="space-y-12">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">{t('citizen_dashboard.welcome', { name: displayName })}</h1>
-          <p className="text-slate-600 mt-1 dark:text-slate-400">{t('citizen_dashboard.subtitle')}</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3 dark:bg-slate-900 dark:border-slate-800">
-            <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center dark:bg-amber-900/20 dark:text-amber-400">
-              <Award size={20} />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-slate-400 uppercase tracking-wider dark:text-slate-500">{t('citizen_dashboard.points')}</div>
-              <div className="text-lg font-black text-slate-900 dark:text-white">{stats?.points || 0}</div>
+    <div className="space-y-8">
+      <PortalHero
+        title={t('citizen_dashboard.welcome', { name: displayName })}
+        subtitle={t('citizen_dashboard.subtitle')}
+        aside={(
+          <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-2.5 text-slate-900">
+            <Award size={24} className="text-marigold-deep" />
+            <div className="leading-tight">
+              <div className="text-sm text-slate-600">{t('citizen_dashboard.points')}</div>
+              <div className="font-display text-xl font-bold">{stats?.points || 0}</div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Center Action Button */}
-      <div className="flex justify-center py-8">
-        <Link
-          to="/report"
-          className="group relative flex items-center gap-4 rounded-3xl bg-blue-600 px-12 py-6 text-xl font-black text-white shadow-2xl shadow-blue-200 transition-all hover:bg-blue-700 hover:scale-105 active:scale-95 dark:shadow-blue-900/20"
-        >
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 text-white transition-transform group-hover:rotate-12">
-            <AlertTriangle size={28} />
-          </div>
-          <span>{t('citizen_dashboard.report_issue_now')}</span>
-          <ArrowRight size={24} className="transition-transform group-hover:translate-x-2" />
+        )}
+      >
+        <Link to="/report" className="cta w-full sm:w-fit">
+          <Camera size={24} />
+          {t('citizen_dashboard.report_issue_now')}
+          <ArrowRight size={22} className="cta-arrow" />
         </Link>
-      </div>
+      </PortalHero>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Reports</div>
+          <div className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Reports</div>
           <div className="mt-2 text-4xl font-black text-slate-900 dark:text-white">{stats?.totalReports ?? reports.length}</div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Leadership Rank</div>
+          <div className="text-sm font-medium text-slate-500 dark:text-slate-400">Leadership Rank</div>
           <div className="mt-2 text-4xl font-black text-blue-600 dark:text-blue-400">{stats?.rank || '—'}</div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Reported by WhatsApp</div>
+          <div className="text-sm font-medium text-slate-500 dark:text-slate-400">Reported by WhatsApp</div>
           <div className="mt-2 text-4xl font-black text-emerald-600 dark:text-emerald-400">{stats?.whatsappReports || 0}</div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Community Points</div>
+          <div className="text-sm font-medium text-slate-500 dark:text-slate-400">Community Points</div>
           <div className="mt-2 text-4xl font-black text-amber-600 dark:text-amber-400">{stats?.points || 0}</div>
         </div>
       </div>
 
       <div className="space-y-6">
         <div>
-          <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 dark:text-white">
+          <h3 className="mb-4 text-2xl font-bold text-slate-900 flex items-center gap-2 dark:text-white">
             <List size={20} className="text-blue-600 dark:text-blue-400" />
             {t('citizen_dashboard.my_recent_reports')}
           </h3>
@@ -263,19 +254,22 @@ export default function CitizenDashboard() {
             </div>
           ) : reports.length > 0 ? (
             <div className="space-y-4">
-              {reports.map((report) => (
-                <motion.div 
+              {reports.map((report, index) => (
+                <motion.div
                   key={report.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(index, 8) * 0.05, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                   whileHover={{ scale: 1.01 }}
-                  className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col sm:flex-row gap-6 items-start sm:items-center dark:bg-slate-900 dark:border-slate-800"
+                  className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 flex flex-wrap sm:flex-nowrap gap-4 items-start sm:items-center dark:bg-slate-900 dark:border-slate-800"
                 >
                   <div className="h-20 w-20 rounded-2xl overflow-hidden flex-shrink-0">
-                    <img src={report.imageUrl || `https://picsum.photos/seed/${report.type}-${report.id}/80/80`} alt="Issue" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+                    <IssueImage src={report.imageUrl} type={report.type} className="h-full w-full" />
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-widest dark:text-slate-500">#{report.id.slice(-6)}</span>
-                      <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-bold text-slate-400 capitalize dark:text-slate-500">#{report.id.slice(-6)}</span>
+                      <span className={`text-xs font-bold capitalize px-2 py-0.5 rounded-full ${
                         report.status === 'resolved' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400' :
                         report.status === 'in_progress' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400' :
                         'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
@@ -289,13 +283,13 @@ export default function CitizenDashboard() {
                       {report.location}
                     </div>
                     {report.status === 'resolved' && report.proofImageUrl && (
-                      <div className="mt-2 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                      <div className="mt-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                         Resolution proof available in Details
                       </div>
                     )}
                   </div>
-                    <button onClick={() => setSelectedReport(report)} className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all dark:bg-slate-800 dark:text-slate-500 dark:hover:text-blue-400 dark:hover:bg-blue-900/20">
-                      <span className="text-xs font-bold uppercase tracking-wider">Details</span>
+                    <button onClick={() => setSelectedReport(report)} className="flex w-full sm:w-auto items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blue-50 text-blue-700 hover:text-blue-600 hover:bg-blue-50 transition-all dark:bg-slate-800 dark:text-slate-500 dark:hover:text-blue-400 dark:hover:bg-blue-900/20">
+                      <span className="text-xs font-bold capitalize">Details</span>
                       <ArrowRight size={16} />
                     </button>
                 </motion.div>
@@ -311,7 +305,7 @@ export default function CitizenDashboard() {
         {/* Sidebar (Impact Stats) */}
         {/* <div className="space-y-8">
           {!loading && stats ? (
-            <div className="bg-slate-900 p-8 rounded-[2rem] text-white shadow-xl dark:bg-slate-900 dark:border dark:border-slate-800">
+            <div className="bg-slate-900 p-8 rounded-3xl text-white shadow-xl dark:bg-slate-900 dark:border dark:border-slate-800">
               <h3 className="text-xl font-bold mb-6">Your Impact</h3>
               <div className="space-y-6">
                 <div className="flex items-center gap-4">
@@ -320,7 +314,7 @@ export default function CitizenDashboard() {
                   </div>
                   <div>
                     <div className="text-2xl font-black">{stats.resolved}</div>
-                    <div className="text-xs font-bold text-slate-400 uppercase">Issues Resolved</div>
+                    <div className="text-xs font-bold text-slate-400 capitalize">Issues Resolved</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -329,7 +323,7 @@ export default function CitizenDashboard() {
                   </div>
                   <div>
                     <div className="text-2xl font-black">{stats.avgTime}</div>
-                    <div className="text-xs font-bold text-slate-400 uppercase">Avg. Resolution</div>
+                    <div className="text-xs font-bold text-slate-400 capitalize">Avg. Resolution</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -338,7 +332,7 @@ export default function CitizenDashboard() {
                   </div>
                   <div>
                     <div className="text-2xl font-black">{stats.points}</div>
-                    <div className="text-xs font-bold text-slate-400 uppercase">Total Points</div>
+                    <div className="text-xs font-bold text-slate-400 capitalize">Total Points</div>
                   </div>
                 </div>
               </div>
@@ -355,9 +349,9 @@ export default function CitizenDashboard() {
               </div>
             </div>
           ) : (
-            <div className="bg-slate-900 p-8 rounded-[2rem] text-white shadow-xl">
+            <div className="bg-slate-900 p-8 rounded-3xl text-white shadow-xl">
               <h3 className="text-xl font-bold mb-6">Your Impact</h3>
-              <div className="flex justify-center py-8">
+              <div className="flex">
                 <div className="animate-spin h-6 w-6 border-2 border-blue-600 border-t-transparent rounded-full"></div>
               </div>
             </div>
@@ -388,7 +382,7 @@ export default function CitizenDashboard() {
                     <h3 className="text-2xl font-black capitalize text-slate-900 dark:text-white">
                       {selectedReport.type.replace(/_/g, ' ')}
                     </h3>
-                    <span className={`text-xs font-bold uppercase px-3 py-1 rounded-full ${
+                    <span className={`text-xs font-bold capitalize px-3 py-1 rounded-full ${
                       selectedReport.status === 'resolved' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400' :
                       selectedReport.status === 'in_progress' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400' :
                       'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
@@ -420,7 +414,7 @@ export default function CitizenDashboard() {
                       <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                         <MapPin size={14} /> {selectedReport.location}
                       </div>
-                      <div className="text-slate-500 dark:text-slate-400">Department: {selectedReport.department ? selectedReport.department.charAt(0).toUpperCase() + selectedReport.department.slice(1) : 'Not assigned'}</div>
+                      <div className="text-slate-500 dark:text-slate-400">Department: {selectedReport.department ? departmentLabel(selectedReport.department, t) : 'Not assigned'}</div>
                       <div className="text-slate-500 dark:text-slate-400">Severity: {selectedReport.severity || 'Not specified'}</div>
                       <div className="text-slate-500 dark:text-slate-400">Reported: {selectedReport.reportedAt ? new Date(selectedReport.reportedAt).toLocaleString('en-IN') : 'N/A'}</div>
                     </div>

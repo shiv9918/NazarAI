@@ -1,3 +1,5 @@
+import { departmentLabel } from '../utils/departments';
+import PortalHero from '../components/PortalHero';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { User, Bell, Shield, Save, Camera, Mail, Phone, MapPin, Navigation } from 'lucide-react';
@@ -97,7 +99,7 @@ export default function Settings() {
     setSaveMessage(null);
 
     try {
-      const payload: Record<string, string | null> = {
+      const payload: Record<string, string | boolean | null> = {
         fullName: formData.name,
         email: formData.email,
       };
@@ -157,10 +159,9 @@ export default function Settings() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 dark:bg-slate-950">
-      <div className="mb-10">
-        <h1 className="text-4xl font-black text-slate-900 tracking-tight dark:text-white">{t('settings_page.title')}</h1>
-        <p className="text-slate-500 mt-2 dark:text-slate-400">{t('settings_page.subtitle')}</p>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 dark:bg-slate-950">
+      <div className="mb-8">
+        <PortalHero title={t('settings_page.title')} subtitle={t('settings_page.subtitle')} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -172,7 +173,7 @@ export default function Settings() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex w-full items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all ${
                 activeTab === tab.id
-                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20'
+                  ? 'bg-blue-600 text-white shadow-lg'
                   : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900'
               }`}
             >
@@ -188,14 +189,14 @@ export default function Settings() {
             key={activeTab}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-[2.5rem] border border-slate-100 shadow-xl overflow-hidden dark:bg-slate-900 dark:border-slate-800"
+            className="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden dark:bg-slate-900 dark:border-slate-800"
           >
             {activeTab === 'profile' && (
               <div className="p-8 md:p-12">
                 <div className="flex flex-col md:flex-row gap-10 items-start">
                   {/* Avatar Section */}
                   <div className="relative group">
-                    <div className="h-32 w-32 rounded-[2rem] overflow-hidden ring-4 ring-slate-50 shadow-lg dark:ring-slate-800">
+                    <div className="h-32 w-32 rounded-3xl overflow-hidden ring-4 ring-slate-50 shadow-lg dark:ring-slate-800">
                       <img src={user?.avatar} alt="Profile" className="h-full w-full object-cover" />
                     </div>
                     <button className="absolute -bottom-2 -right-2 bg-blue-600 text-white p-2.5 rounded-xl shadow-lg hover:bg-blue-700 transition-all">
@@ -207,7 +208,7 @@ export default function Settings() {
                   <div className="flex-1 w-full space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.profile.fullName')}</label>
+                        <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.profile.fullName')}</label>
                         <input
                           type="text"
                           value={formData.name}
@@ -216,7 +217,7 @@ export default function Settings() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.profile.email')}</label>
+                        <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.profile.email')}</label>
                         <input
                           type="email"
                           value={formData.email}
@@ -225,7 +226,7 @@ export default function Settings() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">Role</label>
+                        <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">Role</label>
                         <input
                           type="text"
                           value={user?.role || 'citizen'}
@@ -235,10 +236,10 @@ export default function Settings() {
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">Department</label>
+                        <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">Department</label>
                         <input
                           type="text"
-                          value={formData.department || 'Not assigned'}
+                          value={formData.department ? departmentLabel(formData.department, t) : 'Not assigned'}
                           disabled
                           className="w-full rounded-2xl border-none bg-slate-100 py-4 px-5 text-slate-500 ring-1 ring-slate-200 outline-none dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-800"
                         />
@@ -247,7 +248,7 @@ export default function Settings() {
                       {user?.role === 'citizen' && (
                         <>
                           <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.profile.phone')}</label>
+                            <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.profile.phone')}</label>
                             <div className="relative">
                               <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
                               <input
@@ -260,12 +261,12 @@ export default function Settings() {
                             </div>
                           </div>
                           <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.profile.location')}</label>
+                            <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.profile.location')}</label>
                             <div className="relative">
                               <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
                               <input
                                 type="text"
-                                placeholder="New Delhi, India"
+                                placeholder="Your city, India"
                                 value={formData.location}
                                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                                 className="w-full rounded-2xl border-none bg-slate-50 py-4 pl-12 pr-12 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500 transition-all outline-none dark:bg-slate-950 dark:text-white dark:ring-slate-800"
@@ -287,7 +288,7 @@ export default function Settings() {
 
                     {user?.role === 'citizen' && (
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.profile.bio')}</label>
+                        <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.profile.bio')}</label>
                         <textarea
                           rows={4}
                           placeholder={t('settings_page.profile.bioPlaceholder')}
@@ -356,7 +357,7 @@ export default function Settings() {
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white">{t('settings_page.security.changePassword')}</h3>
                   <div className="space-y-4 max-w-md">
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.security.currentPassword')}</label>
+                      <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.security.currentPassword')}</label>
                       <input
                         type="password"
                         value={securityForm.currentPassword}
@@ -365,7 +366,7 @@ export default function Settings() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.security.newPassword')}</label>
+                      <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('settings_page.security.newPassword')}</label>
                       <input
                         type="password"
                         value={securityForm.newPassword}
@@ -388,7 +389,7 @@ export default function Settings() {
               <button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="flex items-center gap-2 bg-blue-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all disabled:opacity-70 dark:shadow-blue-900/20"
+                className="flex items-center gap-2 bg-blue-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:bg-blue-700 transition-all disabled:opacity-70"
               >
                 {isSaving ? (
                   <div className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

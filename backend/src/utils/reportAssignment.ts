@@ -10,7 +10,7 @@ const departmentByType: Record<string, string> = {
   road_crack: 'pwd',
   potholes: 'pwd',
   
-  // Street Light & Wire → BSES / NDMC
+  // Street Light & Wire → Electricity Department (code: bses)
   broken_streetlight: 'bses',
   streetlight: 'bses',
   street_light: 'bses',
@@ -20,7 +20,7 @@ const departmentByType: Record<string, string> = {
   hanging_wire: 'bses',
   light_outage: 'bses',
   
-  // Water Pipe & Sewage → DJB (Delhi Jal Board)
+  // Water Pipe & Sewage → Water Supply & Sewerage Board (code: djb)
   water: 'djb',
   water_leakage: 'djb',
   water_leak: 'djb',
@@ -40,7 +40,7 @@ const departmentByType: Record<string, string> = {
   fallen_tree: 'forest_dept',
   tree_gira: 'forest_dept',
   
-  // Fire → Delhi Fire Services
+  // Fire → Fire Services
   fire: 'fire_services',
   aag: 'fire_services',
   accident: 'fire_services',
@@ -53,13 +53,15 @@ const departmentByType: Record<string, string> = {
 };
 
 // The complete list of allowed department codes.
+// 'bses' and 'djb' are stored in existing user and report rows, so the codes stay
+// as they are; only the names shown to people are India-wide.
 export const validDepartments = new Set([
   'pwd',           // Public Works Department
-  'bses',          // BSES/NDMC (Electrical)
-  'djb',           // Delhi Jal Board (Water)
+  'bses',          // Electricity Department
+  'djb',           // Water Supply & Sewerage Board
   'traffic_police', // Traffic Police
   'forest_dept',   // Forest Department
-  'fire_services', // Delhi Fire Services
+  'fire_services', // Fire Services
   'sanitation',    // Sanitation
   'administration' // Default fallback
 ]);
@@ -67,11 +69,11 @@ export const validDepartments = new Set([
 // Friendly display names for each department code.
 export const departmentLabels: Record<string, string> = {
   pwd: 'PWD (Public Works Dept)',
-  bses: 'BSES / NDMC',
-  djb: 'DJB (Delhi Jal Board)',
+  bses: 'Electricity Department',
+  djb: 'Water Supply & Sewerage Board',
   traffic_police: 'Traffic Police',
   forest_dept: 'Forest Department',
-  fire_services: 'Delhi Fire Services',
+  fire_services: 'Fire Services',
   sanitation: 'Sanitation Department',
   administration: 'Municipal Administration'
 };

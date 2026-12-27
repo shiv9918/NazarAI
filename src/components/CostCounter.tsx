@@ -30,7 +30,7 @@ export default function CostCounter({ initialValue = 1245210, className = "", la
         <IndianRupee size={32} />
         <motion.span>{displayValue}</motion.span>
       </div>
-      <div className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-400">{label || t('costCounter.label')}</div>
+      <div className="mt-1 text-xs font-bold capitalize text-slate-400">{label || t('costCounter.label')}</div>
     </div>
   );
 }

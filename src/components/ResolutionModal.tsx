@@ -1,3 +1,4 @@
+import IssueImage from './IssueImage';
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, X } from 'lucide-react';
@@ -162,15 +163,11 @@ export default function ResolutionModal({
 
             <div className="mt-6 space-y-6">
               <section className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-bold capitalize text-slate-500 dark:text-slate-400">
                   Before (reported by citizen)
                 </p>
                 <div className="mt-3 flex items-start gap-4">
-                  <img
-                    src={complaint.imageUrl || `https://picsum.photos/seed/${complaint.id}/600/400`}
-                    alt="Before"
-                    className="h-32 w-52 rounded-xl object-cover"
-                  />
+                  <IssueImage src={complaint.imageUrl} type={complaint.type} className="h-32 w-52 rounded-xl" />
                   <div className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-600 dark:bg-blue-900/20 dark:text-blue-300">
                     OpenCV model detected: {prettifyIssueType(complaint.type)} - 94%
                   </div>
@@ -178,7 +175,7 @@ export default function ResolutionModal({
               </section>
 
               <section className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-bold capitalize text-slate-500 dark:text-slate-400">
                   After photo (mandatory)
                 </p>
                 <label className="mt-3 block cursor-pointer">
@@ -196,7 +193,7 @@ export default function ResolutionModal({
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         This photo will be sent to citizen as proof of resolution
                       </p>
-                      <p className="mt-2 text-[11px] text-slate-500">JPEG/PNG, up to 5MB</p>
+                      <p className="mt-2 text-xs text-slate-500">JPEG/PNG, up to 5MB</p>
                     </div>
                   )}
                   <input
@@ -214,7 +211,7 @@ export default function ResolutionModal({
               </section>
 
               <section className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Resolution notes</p>
+                <p className="text-xs font-bold capitalize text-slate-500 dark:text-slate-400">Resolution notes</p>
                 <textarea
                   value={resolutionNotes}
                   onChange={(e) => setResolutionNotes(e.target.value)}
@@ -226,7 +223,7 @@ export default function ResolutionModal({
               </section>
 
               <section className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Resolution summary</p>
+                <p className="text-xs font-bold capitalize text-slate-500 dark:text-slate-400">Resolution summary</p>
                 <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
                     <p className="text-xs text-slate-500 dark:text-slate-400">Time taken to resolve:</p>
@@ -255,7 +252,7 @@ export default function ResolutionModal({
                 type="button"
                 disabled={!canSubmit || isSubmitting}
                 onClick={submit}
-                className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-black uppercase tracking-wide text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-black capitalize text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? 'Uploading...' : 'Upload Proof & Mark Resolved'}
               </button>

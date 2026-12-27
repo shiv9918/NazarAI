@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { pool } from '../config/db';
 import { requireAuth } from '../middleware/auth';
 import { LoginPortalRole, PublicUser, UserRecord, UserRole, USER_ROLES } from '../types/auth';
+import { normalizeDepartment } from '../utils/reportAssignment';
 import { signToken } from '../utils/token';
 import { sendTwilioSmsMessage } from '../services/twilioWhatsapp';
 
@@ -96,16 +97,6 @@ function toPublicUser(record: UserRecord): PublicUser {
     preferredTheme: record.preferred_theme || undefined,
     preferredLanguage: record.preferred_language || undefined,
   };
-}
-
-// Clean up a department name and fix a few known shorthand/typo values.
-function normalizeDepartment(value?: string | null) {
-  if (!value) return null;
-  const normalized = value.toLowerCase().trim();
-  if (normalized === 'road') return 'roads';
-  if (normalized === 'electric') return 'electrical';
-  if (normalized === 'admin') return 'administration';
-  return normalized;
 }
 
 // Check that the login portal picked on the frontend (citizen/municipal/department)

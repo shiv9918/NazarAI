@@ -1,9 +1,11 @@
+import { DEPARTMENTS, departmentLabel, normalizeDepartment, type DepartmentCode } from '../../utils/departments';
+import PortalHero from '../../components/PortalHero';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { LineChart, Line } from 'recharts';
 // Animated Counter Hook
 function useAnimatedCount(target: number, duration = 1000) {
   const [count, setCount] = useState(0);
-  const ref = useRef<number>();
+  const ref = useRef<number | undefined>(undefined);
   useEffect(() => {
     let start = 0;
     const step = (timestamp: number) => {
@@ -32,7 +34,6 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000
 const AUTH_TOKEN_KEY = 'nazarai_auth_token';
 
 type ReportStatus = 'reported' | 'in_progress' | 'resolved';
-type DepartmentKey = 'roads' | 'sanitation' | 'electrical' | 'water';
 
 type Report = {
   id: string;
@@ -48,7 +49,7 @@ type Report = {
 };
 
 type DeptPerfRow = {
-  key: DepartmentKey;
+  key: DepartmentCode;
   name: string;
   assigned: number;
   resolved: number;
@@ -58,22 +59,7 @@ type DeptPerfRow = {
   rank: number;
 };
 
-const DEPARTMENTS: DepartmentKey[] = ['roads', 'sanitation', 'electrical', 'water'];
-const PIE_COLORS = ['#2563eb', '#10b981', '#f59e0b', '#06b6d4', '#ef4444', '#8b5cf6'];
-
-function tWithFallback(t: (key: string) => string, key: string, fallback: string) {
-  const value = t(key);
-  return value === key ? fallback : value;
-}
-
-function normalizeDepartment(value: string): DepartmentKey | null {
-  const normalized = String(value || '').toLowerCase().trim();
-  if (normalized === 'roads' || normalized === 'road') return 'roads';
-  if (normalized === 'sanitation') return 'sanitation';
-  if (normalized === 'electrical' || normalized === 'electric') return 'electrical';
-  if (normalized === 'water') return 'water';
-  return null;
-}
+const PIE_COLORS = ['#0f5c96', '#4b9a2c', '#f59e0b', '#06b6d4', '#ef4444', '#8b5cf6'];
 
 function startOfDay(date: Date) {
   const d = new Date(date);
@@ -276,7 +262,7 @@ export default function Insights() {
     const previousWindowStart = startOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 13));
     const previousWindowEnd = endOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7));
 
-    return DEPARTMENTS.map((department) => {
+    return DEPARTMENTS.map(({ code: department }) => {
       const assignedReports = reports.filter((report) => normalizeDepartment(report.department) === department);
       const resolvedReports = assignedReports.filter((report) => report.status === 'resolved');
       const assigned = assignedReports.length;
@@ -332,57 +318,53 @@ export default function Insights() {
   };
 
   return (
-    <div className="space-y-12 pb-12">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{t('performance_analytics')}</h2>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">{t('real_time_insights')}</p>
-        </div>
-        <button
-          onClick={handleExport}
-          disabled={reports.length === 0}
-          className="flex items-center gap-2 rounded-2xl bg-slate-900 dark:bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-xl hover:bg-slate-800 dark:hover:bg-blue-700 transition-all hover:scale-105 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
-        >
-          <Download size={18} />
-          {t('export_report')}
-        </button>
-      </div>
+    <div className="space-y-8">
+      <PortalHero
+        title={t('performance_analytics')}
+        subtitle={t('real_time_insights')}
+        aside={(
+          <button onClick={handleExport} disabled={reports.length === 0} className="cta disabled:cursor-not-allowed disabled:opacity-60">
+            <Download size={20} />
+            {t('export_report')}
+          </button>
+        )}
+      />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
 
-        <motion.div whileHover={{ y: -5 }} className="rounded-[2rem] bg-gradient-to-br from-blue-100 to-blue-50 dark:from-slate-800 dark:to-slate-900 p-7 text-slate-900 dark:text-white shadow-2xl border border-blue-100 dark:border-slate-800 transition-all hover:scale-[1.03]">
+        <motion.div whileHover={{ y: -5 }} className="rounded-3xl bg-white dark:bg-slate-900 p-4 sm:p-6 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-200/60 dark:bg-blue-900/40 mb-5">
             <ListChecks size={24} />
           </div>
-          <div className="text-sm font-bold uppercase tracking-wider opacity-80">Total Reports</div>
+          <div className="text-sm font-bold capitalize opacity-80">Total Reports</div>
           <div className="mt-2 text-4xl font-black">
             {useAnimatedCount(stats.totalReports)}
           </div>
           <div className="mt-3 text-xs font-medium opacity-80">All reports stored in database</div>
           <div className="mt-4">
-            <LineChart width={80} height={24} data={[{v: 2},{v: 4},{v: 3},{v: 5},{v: 7},{v: stats.totalReports%10+5}]}> <Line type="monotone" dataKey="v" stroke="#2563eb" strokeWidth={2} dot={false} /></LineChart>
+            <LineChart width={80} height={24} data={[{v: 2},{v: 4},{v: 3},{v: 5},{v: 7},{v: stats.totalReports%10+5}]}> <Line type="monotone" dataKey="v" stroke="#0f5c96" strokeWidth={2} dot={false} /></LineChart>
           </div>
         </motion.div>
 
-        <motion.div whileHover={{ y: -5 }} className="rounded-[2rem] bg-gradient-to-br from-emerald-100 to-emerald-50 dark:from-emerald-900 dark:to-slate-900 p-7 text-slate-900 dark:text-white shadow-2xl border border-emerald-100 dark:border-emerald-900 transition-all hover:scale-[1.03]">
+        <motion.div whileHover={{ y: -5 }} className="rounded-3xl bg-white dark:bg-slate-900 p-4 sm:p-6 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-200/60 dark:bg-emerald-900/40 mb-5">
             <CheckCircle2 size={24} />
           </div>
-          <div className="text-sm font-bold uppercase tracking-wider opacity-80">Resolved Today</div>
+          <div className="text-sm font-bold capitalize opacity-80">Resolved Today</div>
           <div className="mt-2 text-4xl font-black">
             {useAnimatedCount(stats.resolvedToday)}
           </div>
           <div className="mt-3 text-xs font-medium opacity-80">Resolved in current day window</div>
           <div className="mt-4">
-            <LineChart width={80} height={24} data={[{v: 1},{v: 2},{v: 2},{v: 3},{v: 4},{v: stats.resolvedToday%10+2}]}> <Line type="monotone" dataKey="v" stroke="#10b981" strokeWidth={2} dot={false} /></LineChart>
+            <LineChart width={80} height={24} data={[{v: 1},{v: 2},{v: 2},{v: 3},{v: 4},{v: stats.resolvedToday%10+2}]}> <Line type="monotone" dataKey="v" stroke="#4b9a2c" strokeWidth={2} dot={false} /></LineChart>
           </div>
         </motion.div>
 
-        <motion.div whileHover={{ y: -5 }} className="rounded-[2rem] bg-gradient-to-br from-rose-100 to-rose-50 dark:from-rose-900 dark:to-slate-900 p-7 text-slate-900 dark:text-white shadow-2xl border border-rose-100 dark:border-rose-900 transition-all hover:scale-[1.03]">
+        <motion.div whileHover={{ y: -5 }} className="rounded-3xl bg-white dark:bg-slate-900 p-4 sm:p-6 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-200/60 dark:bg-rose-900/40 mb-5">
             <AlertTriangle size={24} />
           </div>
-          <div className="text-sm font-bold uppercase tracking-wider opacity-80">Pending Critical</div>
+          <div className="text-sm font-bold capitalize opacity-80">Pending Critical</div>
           <div className="mt-2 text-4xl font-black">
             {useAnimatedCount(stats.pendingCritical)}
           </div>
@@ -392,11 +374,11 @@ export default function Insights() {
           </div>
         </motion.div>
 
-        <motion.div whileHover={{ y: -5 }} className="rounded-[2rem] bg-gradient-to-br from-slate-100 to-slate-50 dark:from-slate-800 dark:to-slate-900 p-7 text-slate-900 dark:text-white shadow-2xl border border-slate-100 dark:border-slate-800 transition-all hover:scale-[1.03]">
+        <motion.div whileHover={{ y: -5 }} className="rounded-3xl bg-white dark:bg-slate-900 p-4 sm:p-6 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-200/60 dark:bg-slate-900/40 mb-5">
             <Clock3 size={24} />
           </div>
-          <div className="text-sm font-bold uppercase tracking-wider opacity-80">Average Resolution</div>
+          <div className="text-sm font-bold capitalize opacity-80">Average Resolution</div>
           <div className="mt-2 text-4xl font-black">
             {formatDays(stats.avgResolutionDays)}
           </div>
@@ -408,7 +390,7 @@ export default function Insights() {
       </div>
 
       <div className="space-y-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Department Performance</h3>
           <div className="flex items-center gap-2 rounded-2xl bg-rose-50 dark:bg-rose-900/30 px-5 py-2.5 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-800">
             <ShieldAlert size={18} />
@@ -416,17 +398,10 @@ export default function Insights() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6">
+        <div className="grid grid-cols-1 gap-3">
           {departments.map((dept, index) => {
             const color = performanceColor(dept.slaPercent);
-            const deptName =
-              dept.key === 'roads'
-                ? tWithFallback(t, 'roads_dept', 'Roads')
-                : dept.key === 'sanitation'
-                  ? tWithFallback(t, 'sanitation_dept', 'Sanitation')
-                  : dept.key === 'electrical'
-                    ? tWithFallback(t, 'electrical_dept', 'Electrical')
-                    : tWithFallback(t, 'water_dept', 'Water');
+            const deptName = departmentLabel(dept.key, t);
 
             return (
               <motion.div
@@ -434,10 +409,10 @@ export default function Insights() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
-                className="rounded-[2rem] bg-white dark:bg-slate-900 p-8 shadow-sm border border-slate-100 dark:border-slate-800 transition-all hover:shadow-lg"
+                className="rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm border border-slate-100 dark:border-slate-800 transition-all hover:shadow-lg"
               >
-                <div className="flex flex-wrap items-center justify-between gap-8">
-                  <div className="flex items-center gap-8 min-w-[280px]">
+                <div className="flex flex-wrap items-center justify-between gap-5">
+                  <div className="flex items-center gap-4 sm:gap-6 min-w-0">
                     <div
                       className={`flex h-14 w-14 items-center justify-center rounded-2xl font-black text-2xl ${
                         dept.rank === 1
@@ -454,7 +429,7 @@ export default function Insights() {
                     <div>
                       <h3 className="text-xl font-black text-slate-900 dark:text-white">{deptName}</h3>
                       <div className="flex items-center gap-3 mt-2">
-                        <span className={`text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider ${color.badge}`}>
+                        <span className={`text-xs font-black px-3 py-1 rounded-full capitalize ${color.badge}`}>
                           {dept.slaPercent}% SLA
                         </span>
                         <span className="text-xs text-slate-400 dark:text-slate-500 font-bold">
@@ -464,8 +439,8 @@ export default function Insights() {
                     </div>
                   </div>
 
-                  <div className="flex-1 min-w-[300px]">
-                    <div className="flex justify-between text-[10px] font-black text-slate-400 dark:text-slate-500 mb-3 uppercase tracking-[0.2em]">
+                  <div className="w-full lg:w-auto lg:flex-1">
+                    <div className="flex justify-between text-xs font-black text-slate-400 dark:text-slate-500 mb-3 capitalize">
                       <span>SLA Compliance</span>
                       <span>{dept.slaPercent}%</span>
                     </div>
@@ -479,9 +454,9 @@ export default function Insights() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-10 min-w-[180px] justify-end">
+                  <div className="flex items-center gap-10 ml-auto justify-end">
                     <div className="text-right">
-                      <div className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Avg Time</div>
+                      <div className="text-xs font-black text-slate-400 dark:text-slate-500 capitalize">Avg Time</div>
                       <div className="text-2xl font-black text-slate-900 dark:text-white">{formatDays(dept.avgDays)}</div>
                     </div>
                     <div
@@ -500,9 +475,9 @@ export default function Insights() {
                   <div className="mt-8 p-5 rounded-2xl bg-rose-50 dark:bg-rose-900/30 border border-rose-100 dark:border-rose-800 flex items-center justify-between">
                     <div className="flex items-center gap-4 text-rose-600 dark:text-rose-400">
                       <AlertTriangle size={24} />
-                      <span className="text-sm font-black uppercase tracking-wide">Auto Escalated</span>
+                      <span className="text-sm font-black capitalize">Auto Escalated</span>
                     </div>
-                    <span className="text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest">Needs immediate action</span>
+                    <span className="text-xs font-black text-rose-600 dark:text-rose-400 capitalize">Needs immediate action</span>
                   </div>
                 )} */}
               </motion.div>
@@ -512,7 +487,7 @@ export default function Insights() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 rounded-[2.5rem] bg-white dark:bg-slate-900 p-10 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div className="min-w-0 lg:col-span-2 rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-5 sm:p-6 shadow-sm border border-slate-100 dark:border-slate-800">
           <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-8">Issue Categories</h3>
           {issueData.length === 0 ? (
             <div className="h-64 flex items-center justify-center text-sm font-bold text-slate-500 dark:text-slate-400">
@@ -523,14 +498,14 @@ export default function Insights() {
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={issueData} cx="50%" cy="50%" innerRadius={68} outerRadius={92} paddingAngle={6} dataKey="value">
+                    <Pie data={issueData} cx="50%" cy="50%" innerRadius={68} outerRadius={92} paddingAngle={6} cornerRadius={4} dataKey="value">
                       {issueData.map((entry, index) => (
-                        <Cell key={`cell-${entry.name}`} fill={PIE_COLORS[index % PIE_COLORS.length]} cornerRadius={4} />
+                        <Cell key={`cell-${entry.name}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        borderRadius: '16px',
+                        borderRadius: '12px',
                         border: 'none',
                         boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
                         backgroundColor: isDark ? '#0f172a' : '#ffffff',
@@ -555,8 +530,8 @@ export default function Insights() {
           )}
         </div>
 
-        <div className="rounded-[2.5rem] bg-white dark:bg-slate-900 p-10 shadow-sm border border-slate-100 dark:border-slate-800">
-          <div className="flex items-center justify-between mb-8">
+        <div className="rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-5 sm:p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white">Issue Volume Trends (Last 7 Days)</h3>
             <div className="flex gap-3">
               <span className="flex items-center gap-1 text-xs font-bold text-blue-600"><div className="h-2 w-2 rounded-full bg-blue-600" /> Reported</span>
@@ -568,8 +543,8 @@ export default function Insights() {
               <AreaChart data={trendData}>
                 <defs>
                   <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2563eb" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#0f5c96" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#0f5c96" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#1e293b' : '#f1f5f9'} />
@@ -577,7 +552,7 @@ export default function Insights() {
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: isDark ? '#94a3b8' : '#64748b', fontSize: 12 }} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
-                    borderRadius: '16px',
+                    borderRadius: '12px',
                     border: 'none',
                     boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
                     backgroundColor: isDark ? '#0f172a' : '#ffffff',
@@ -586,8 +561,8 @@ export default function Insights() {
                   }}
                   itemStyle={{ fontWeight: 'bold' }}
                 />
-                <Area type="monotone" dataKey="count" name="Reported" stroke="#2563eb" strokeWidth={3} fillOpacity={1} fill="url(#colorCount)" />
-                <Area type="monotone" dataKey="resolved" name="Resolved" stroke="#10b981" strokeWidth={3} fillOpacity={0} />
+                <Area type="monotone" dataKey="count" name="Reported" stroke="#0f5c96" strokeWidth={3} fillOpacity={1} fill="url(#colorCount)" />
+                <Area type="monotone" dataKey="resolved" name="Resolved" stroke="#4b9a2c" strokeWidth={3} fillOpacity={0} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

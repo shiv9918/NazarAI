@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, Shield, Mail, Lock, ArrowRight, Loader2, Eye, ArrowLeft, CheckCircle, AlertCircle, Phone, EyeOff } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -39,7 +39,10 @@ async function postAuth<T>(endpoint: string, payload: unknown): Promise<T> {
   return data as T;
 }
 
+const CityFilm = lazy(() => import('../components/city/CityFilm'));
+
 export default function Login() {
+  const [isLaptop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'citizen' | 'municipal' | 'department'>('citizen');
   const [selectedDept, setSelectedDept] = useState('');
@@ -228,15 +231,13 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-slate-50 flex items-center justify-center p-4 py-12 dark:bg-slate-950">
-      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 bg-white rounded-[3rem] shadow-2xl overflow-hidden border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
+    <div className="min-h-[calc(100vh-64px)] bg-slate-50 flex items-center justify-center p-4 sm:py-12 dark:bg-slate-950">
+      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
         
         {/* Left Side: Visual/Info */}
-        <div className={`hidden lg:flex flex-col justify-between p-12 text-white relative overflow-hidden transition-colors duration-500 ${
-          portalTab === 'citizen' ? 'bg-blue-600 dark:bg-blue-700' : 
-          portalTab === 'municipal' ? 'bg-rose-600 dark:bg-rose-700' :
-          'bg-emerald-600 dark:bg-emerald-700'
-        }`}>
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-[#0a2743] p-12 text-white lg:flex">
+          {isLaptop && <Suspense fallback={null}><CityFilm /></Suspense>}
+          <div className="film-shade absolute inset-0" style={{ background: 'linear-gradient(180deg, rgb(6 26 45 / 0.85), transparent 65%)' }} />
           <div className="relative z-10">
             <Link to="/" className="flex items-center gap-2 mb-12">
               <div className="bg-white/20 p-2 rounded-xl backdrop-blur-md">
@@ -258,7 +259,7 @@ export default function Login() {
                   ? t('municipal_manage')
                   : t('department_manage')}
               </h1>
-              <p className="text-lg text-white/80 leading-relaxed max-w-md">
+              <p className="text-lg text-white/90 leading-relaxed max-w-md">
                 {portalTab === 'citizen'
                   ? t('citizen_desc')
                   : portalTab === 'municipal'
@@ -269,28 +270,15 @@ export default function Login() {
           </div>
 
           <div className="relative z-10 flex items-center gap-4">
-            <div className="flex -space-x-3">
-              {[1, 2, 3, 4].map(i => (
-                <img 
-                  key={i}
-                  src={`https://i.pravatar.cc/100?img=${i + 10}`} 
-                  className="h-10 w-10 rounded-full border-2 border-white/20" 
-                  alt="User"
-                />
-              ))}
-            </div>
-            <p className="text-sm font-medium text-white/60">
+            <p className="text-sm font-medium text-white/90">
               Joined by <span className="text-white font-bold">12,000+</span> active users
             </p>
           </div>
 
-          {/* Abstract background shapes */}
-          <div className="absolute -bottom-24 -right-24 h-96 w-96 bg-white/10 rounded-full blur-3xl"></div>
-          <div className="absolute -top-24 -left-24 h-64 w-64 bg-black/10 rounded-full blur-3xl"></div>
         </div>
 
         {/* Right Side: Form Area */}
-        <div className="p-8 md:p-16 flex flex-col justify-center dark:bg-slate-900">
+        <div className="p-5 sm:p-10 md:p-14 flex flex-col justify-center dark:bg-slate-900">
           <AnimatePresence mode="wait">
             {view === 'login' && (
               <motion.div
@@ -309,40 +297,40 @@ export default function Login() {
                   {(!forcedPortal || forcedPortal === 'citizen') && (
                     <button
                       onClick={() => setActiveTab('citizen')}
-                      className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-4 text-sm font-bold transition-all ${
+                      className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-3 text-base sm:flex-row sm:gap-2 font-bold transition-all ${
                         portalTab === 'citizen'
-                          ? 'bg-white text-blue-600 shadow-lg shadow-blue-100 dark:bg-slate-700 dark:text-blue-400 dark:shadow-none'
+                          ? 'bg-white text-blue-600 shadow-lg dark:bg-slate-700 dark:text-blue-400 dark:shadow-none'
                           : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'
                       }`}
                     >
                       <User size={18} />
-                      {t('citizen_portal')}
+                      {t('citizen')}
                     </button>
                   )}
                   {(!forcedPortal || forcedPortal === 'municipal') && (
                     <button
                       onClick={() => setActiveTab('municipal')}
-                      className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-4 text-sm font-bold transition-all ${
+                      className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-3 text-base sm:flex-row sm:gap-2 font-bold transition-all ${
                         portalTab === 'municipal'
-                          ? 'bg-white text-rose-600 shadow-lg shadow-rose-100 dark:bg-slate-700 dark:text-rose-400 dark:shadow-none'
+                          ? 'bg-white text-blue-800 shadow-lg dark:bg-slate-700 dark:text-rose-400 dark:shadow-none'
                           : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'
                       }`}
                     >
                       <Shield size={18} />
-                      {t('municipal_dashboard')}
+                      {t('municipal')}
                     </button>
                   )}
                   {(!forcedPortal || forcedPortal === 'department') && (
                     <button
                       onClick={() => setActiveTab('department')}
-                      className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-4 text-sm font-bold transition-all ${
+                      className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-3 text-base sm:flex-row sm:gap-2 font-bold transition-all ${
                         portalTab === 'department'
-                          ? 'bg-white text-emerald-600 shadow-lg shadow-emerald-100 dark:bg-slate-700 dark:text-emerald-400 dark:shadow-none'
+                          ? 'bg-white text-emerald-600 shadow-lg dark:bg-slate-700 dark:text-emerald-400 dark:shadow-none'
                           : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'
                       }`}
                     >
                       <Shield size={18} />
-                      {t('departments_login')}
+                      {t('department')}
                     </button>
                   )}
                 </div>
@@ -361,7 +349,7 @@ export default function Login() {
                       animate={{ opacity: 1, height: 'auto' }}
                       className="space-y-2 overflow-hidden"
                     >
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('select_department')}</label>
+                      <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('select_department')}</label>
                       <select
                         required
                         value={selectedDept}
@@ -380,7 +368,7 @@ export default function Login() {
                     </motion.div>
                   )}
                   <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('email')}</label>
+                    <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('email')}</label>
                     <div className="relative group">
                       <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors dark:text-slate-500 dark:group-focus-within:text-blue-400" size={20} />
                       <input
@@ -388,14 +376,14 @@ export default function Login() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder={portalTab === 'citizen' ? "citizen@delhi.gov.in" : "admin@mcd.gov.in"}
+                        placeholder={portalTab === 'citizen' ? "citizen@example.com" : "officer@example.com"}
                         className="w-full rounded-2xl border-none bg-slate-50 py-4.5 pl-12 pr-4 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500 transition-all outline-none dark:bg-slate-800 dark:text-white dark:ring-slate-700 dark:focus:ring-blue-400"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('password')}</label>
+                    <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('password')}</label>
                     <div className="relative group">
                       <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors dark:text-slate-500 dark:group-focus-within:text-blue-400" size={20} />
                       <input
@@ -408,6 +396,8 @@ export default function Login() {
                       />
                       <button
                         type="button"
+                        aria-label={t('password')}
+                        aria-pressed={showPassword}
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                       >
@@ -433,12 +423,12 @@ export default function Login() {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className={`mt-4 flex w-full items-center justify-center gap-3 rounded-2xl py-5 text-lg font-bold text-white shadow-xl transition-all active:scale-95 ${
+                    className={`mt-4 flex w-full items-center justify-center gap-3 rounded-2xl py-4 text-lg font-bold text-white shadow-xl transition-all ${
                       portalTab === 'citizen'
-                        ? 'bg-blue-600 shadow-blue-200 hover:bg-blue-700 dark:shadow-none'
+                        ? 'bg-blue-600 hover:bg-blue-700 dark:shadow-none'
                         : portalTab === 'municipal'
-                        ? 'bg-rose-600 shadow-rose-200 hover:bg-rose-700 dark:shadow-none'
-                        : 'bg-emerald-600 shadow-emerald-200 hover:bg-emerald-700 dark:shadow-none'
+                        ? 'bg-blue-800 hover:bg-blue-900 dark:shadow-none'
+                        : 'bg-emerald-600 hover:bg-emerald-700 dark:shadow-none'
                     } disabled:opacity-70`}
                   >
                     {isLoading ? (
@@ -504,7 +494,7 @@ export default function Login() {
                 {forgotStep === 'request' ? (
                   <form onSubmit={handleForgot} className="space-y-6">
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('email')}</label>
+                      <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('email')}</label>
                       <div className="relative group">
                         <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={20} />
                         <input
@@ -520,14 +510,14 @@ export default function Login() {
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="flex w-full items-center justify-center gap-3 rounded-2xl py-5 text-lg font-bold text-white bg-blue-600 shadow-xl shadow-blue-100 hover:bg-blue-700 transition-all dark:shadow-none"
+                      className="flex w-full items-center justify-center gap-3 rounded-2xl py-4 text-lg font-bold text-white bg-blue-600 shadow-xl hover:bg-blue-700 transition-all dark:shadow-none"
                     >
                       {isLoading ? <Loader2 className="animate-spin" size={24} /> : t('send_reset_link')}
                     </button>
                   </form>
                 ) : (
                   <form onSubmit={handleResetPassword} className="space-y-6">
-                    <div className="bg-emerald-50 border border-emerald-100 p-6 rounded-[2rem] text-center dark:bg-emerald-900/20 dark:border-emerald-800">
+                    <div className="bg-emerald-50 border border-emerald-100 p-6 rounded-3xl text-center dark:bg-emerald-900/20 dark:border-emerald-800">
                       <CheckCircle className="mx-auto text-emerald-500 mb-4" size={48} />
                       <h3 className="text-xl font-bold text-emerald-900 dark:text-emerald-400">OTP Sent</h3>
                       <p className="text-emerald-700 dark:text-emerald-500 mt-2">Please check your registered mobile number.</p>
@@ -537,7 +527,7 @@ export default function Login() {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">OTP</label>
+                      <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">OTP</label>
                       <input
                         type="text"
                         inputMode="numeric"
@@ -551,7 +541,7 @@ export default function Login() {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">New Password</label>
+                      <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">New Password</label>
                       <input
                         type="password"
                         required
@@ -564,7 +554,7 @@ export default function Login() {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">Confirm New Password</label>
+                      <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">Confirm New Password</label>
                       <input
                         type="password"
                         required
@@ -579,7 +569,7 @@ export default function Login() {
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="flex w-full items-center justify-center gap-3 rounded-2xl py-5 text-lg font-bold text-white bg-blue-600 shadow-xl shadow-blue-100 hover:bg-blue-700 transition-all dark:shadow-none"
+                      className="flex w-full items-center justify-center gap-3 rounded-2xl py-4 text-lg font-bold text-white bg-blue-600 shadow-xl hover:bg-blue-700 transition-all dark:shadow-none"
                     >
                       {isLoading ? <Loader2 className="animate-spin" size={24} /> : 'Reset Password'}
                     </button>
@@ -674,7 +664,7 @@ export default function Login() {
                 )}
 
                 {isSuccess ? (
-                  <div className="bg-emerald-50 border border-emerald-100 p-6 rounded-[2rem] text-center dark:bg-emerald-900/20 dark:border-emerald-800">
+                  <div className="bg-emerald-50 border border-emerald-100 p-6 rounded-3xl text-center dark:bg-emerald-900/20 dark:border-emerald-800">
                     <CheckCircle className="mx-auto text-emerald-500 mb-4" size={48} />
                     <h3 className="text-xl font-bold text-emerald-900 dark:text-emerald-400">{t('success_title')}</h3>
                     <p className="text-emerald-700 dark:text-emerald-500 mt-2">{t('account_created_desc')}</p>
@@ -683,7 +673,7 @@ export default function Login() {
                   <form onSubmit={handleSignup} className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('first_name')}</label>
+                        <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('first_name')}</label>
                         <input
                           type="text"
                           required
@@ -693,7 +683,7 @@ export default function Login() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('last_name')}</label>
+                        <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('last_name')}</label>
                         <input
                           type="text"
                           required
@@ -704,7 +694,7 @@ export default function Login() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('email')}</label>
+                      <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('email')}</label>
                       <input
                         type="email"
                         required
@@ -714,7 +704,7 @@ export default function Login() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">Mobile Number</label>
+                      <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">Mobile Number</label>
                       <input
                         type="tel"
                         required
@@ -725,7 +715,7 @@ export default function Login() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('password')}</label>
+                      <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('password')}</label>
                       <div className="relative">
                         <input
                           type={showPassword ? "text" : "password"}
@@ -736,7 +726,9 @@ export default function Login() {
                         />
                         <button
                           type="button"
-                          onClick={() => setShowPassword(!showPassword)}
+                          aria-label={t('password')}
+                        aria-pressed={showPassword}
+                        onClick={() => setShowPassword(!showPassword)}
                           className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                         >
                           {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -746,7 +738,7 @@ export default function Login() {
 
                     {portalTab === 'department' && (
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1 dark:text-slate-500">{t('select_department')}</label>
+                        <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">{t('select_department')}</label>
                         <select
                           required
                           value={selectedDept}
@@ -768,7 +760,7 @@ export default function Login() {
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="mt-4 flex w-full items-center justify-center gap-3 rounded-2xl py-5 text-lg font-bold text-white bg-blue-600 shadow-xl shadow-blue-100 hover:bg-blue-700 transition-all dark:shadow-none"
+                      className="mt-4 flex w-full items-center justify-center gap-3 rounded-2xl py-4 text-lg font-bold text-white bg-blue-600 shadow-xl hover:bg-blue-700 transition-all dark:shadow-none"
                     >
                       {isLoading ? <Loader2 className="animate-spin" size={24} /> : t('create_account_button')}
                     </button>

@@ -55,10 +55,10 @@ export default function BeforeAfter({
       </div>
 
       {/* Labels */}
-      <div className="absolute bottom-4 left-4 z-20 rounded-lg bg-black/40 backdrop-blur-md px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
+      <div className="absolute bottom-4 left-4 z-20 rounded-lg bg-black/40 backdrop-blur-md px-3 py-1 text-xs font-bold text-white capitalize">
         {beforeLabel || t('beforeAfter.beforeLabel')}
       </div>
-      <div className="absolute bottom-4 right-4 z-20 rounded-lg bg-black/40 backdrop-blur-md px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
+      <div className="absolute bottom-4 right-4 z-20 rounded-lg bg-black/40 backdrop-blur-md px-3 py-1 text-xs font-bold text-white capitalize">
         {afterLabel || t('beforeAfter.afterLabel')}
       </div>
     </div>

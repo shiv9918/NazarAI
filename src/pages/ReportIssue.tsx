@@ -22,11 +22,11 @@ const ISSUE_OPTIONS = [
   // PWD (Public Works Department) - Roads
   { id: 'pothole', name: 'Pothole / Road Damage', department: 'pwd', severity: 7 },
   
-  // BSES / NDMC - Electrical & Wires
+  // Electricity Department - Electrical & Wires
   { id: 'broken_streetlight', name: 'Broken Streetlight', department: 'bses', severity: 5 },
   { id: 'hanging_wire', name: 'Hanging Wire', department: 'bses', severity: 9 },
   
-  // DJB (Delhi Jal Board) - Water & Sewage
+  // Water Supply & Sewerage Board - Water & Sewage
   { id: 'water_leakage', name: 'Water Leakage / Pipe Burst', department: 'djb', severity: 8 },
   
   // Traffic Police
@@ -35,7 +35,7 @@ const ISSUE_OPTIONS = [
   // Forest Department
   { id: 'fallen_tree', name: 'Fallen Tree', department: 'forest_dept', severity: 8 },
   
-  // Delhi Fire Services
+  // Fire Services
   { id: 'fire', name: 'Fire / Emergency', department: 'fire_services', severity: 10 },
   
   // Sanitation Department
@@ -53,7 +53,7 @@ const ISSUE_TYPE_NORMALIZATION: Record<string, string> = {
   road_damage: 'pothole',
   road_crack: 'pothole',
   
-  // BSES (Electrical)
+  // Electricity
   streetlight: 'broken_streetlight',
   broken_streetlight: 'broken_streetlight',
   street_light: 'broken_streetlight',
@@ -63,7 +63,7 @@ const ISSUE_TYPE_NORMALIZATION: Record<string, string> = {
   wire: 'hanging_wire',
   electrical_wire: 'hanging_wire',
   
-  // DJB (Water)
+  // Water
   water: 'water_leakage',
   water_leakage: 'water_leakage',
   leakage: 'water_leakage',
@@ -435,7 +435,7 @@ export default function ReportIssue() {
           height: `${(ymax - ymin) / 10}%`,
         }}
       >
-        <div className="absolute -top-8 left-0 bg-green-500 text-white text-[10px] font-bold px-2 py-1 rounded-t-lg whitespace-nowrap">
+        <div className="absolute -top-8 left-0 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-t-lg whitespace-nowrap">
           {detection.issueType} ({Math.round(detection.confidence * 100)}%)
         </div>
       </div>
@@ -445,12 +445,12 @@ export default function ReportIssue() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
       {/* Progress Stepper */}
-      <div className="mb-10 flex justify-between items-center relative">
-        <div className="absolute top-1/2 left-0 w-full h-0.5 bg-slate-100 dark:bg-slate-800 -translate-y-1/2 z-0" />
+      <ol className="mb-10 grid grid-cols-5">
         {[1, 2, 3, 4, 5].map((s) => (
+          <li key={s} aria-current={step === s ? 'step' : undefined} className="relative flex flex-col items-center gap-2 text-center">
+          {s < 5 && <span aria-hidden="true" className={`absolute left-1/2 top-[17px] h-0.5 w-full ${step > s ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-800'}`} />}
           <div
-            key={s}
-            className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all duration-500 ${
+            className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition-colors ${
               step === s 
                 ? 'bg-blue-600 text-white ring-4 ring-blue-100 dark:ring-blue-900/30' 
                 : step > s 
@@ -460,8 +460,10 @@ export default function ReportIssue() {
           >
             {step > s ? <CheckCircle2 size={16} /> : s}
           </div>
+          <span className={`text-xs leading-tight sm:text-sm ${step === s ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-500'}`}>{t(`step${s}`)}</span>
+          </li>
         ))}
-      </div>
+      </ol>
 
       <AnimatePresence mode="wait">
         {/* STEP 1: UPLOAD */}
@@ -483,10 +485,10 @@ export default function ReportIssue() {
             </div>
             
             <div className="space-y-8">
-              <label className="group relative flex flex-col items-center justify-center w-full h-72 border-2 border-dashed border-slate-200 rounded-[2.5rem] cursor-pointer bg-slate-50/50 hover:bg-white hover:border-blue-400 transition-all duration-300 dark:bg-slate-900/50 dark:border-slate-800 dark:hover:border-blue-500 dark:hover:bg-slate-900/50">
-                <div className="flex flex-col items-center justify-center p-8 text-center">
-                  <div className="w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform dark:bg-blue-900/20">
-                    <Camera className="text-blue-600 dark:text-blue-400" size={36} />
+              <label className="group relative flex flex-col items-center justify-center w-full h-72 cursor-pointer rounded-3xl bg-white transition-colors hover:bg-blue-50 focus-within:bg-blue-50 dark:bg-slate-900/50 dark:border-slate-800 dark:hover:border-blue-500 dark:hover:bg-slate-900/50">
+                <div className="viewfinder viewfinder-live absolute inset-4 flex flex-col items-center justify-center p-6 text-center">
+                  <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-marigold">
+                    <Camera className="text-slate-900" size={36} />
                   </div>
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
                     {t('step1_upload_prompt')}
@@ -495,7 +497,7 @@ export default function ReportIssue() {
                     {t('step1_ai_detect_desc')}
                   </p>
                 </div>
-                <input type="file" className="hidden" accept="image/*" onChange={handleFileUpload} />
+                <input type="file" className="sr-only" accept="image/*" onChange={handleFileUpload} />
               </label>
             </div>
           </motion.div>
@@ -515,15 +517,13 @@ export default function ReportIssue() {
               </h2>
             </div>
 
-            <div className="relative aspect-square max-w-md mx-auto rounded-[2.5rem] overflow-hidden bg-slate-100 dark:bg-slate-900 shadow-2xl mb-6">
+            <div className="relative aspect-square max-w-md mx-auto rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-900 shadow-2xl mb-6">
               {image && <img src={image} alt="Analysis" className="w-full h-full object-cover" />}
               
               {isAnalyzing ? (
-                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center text-white p-8">
-                  <div className="relative">
-                    <Loader2 className="animate-spin text-blue-400 mb-6" size={64} />
-                    <div className="absolute inset-0 animate-ping bg-blue-400/20 rounded-full" />
-                  </div>
+                <div className="absolute inset-0 overflow-hidden bg-[#061a2d]/50 flex flex-col items-center justify-center text-white p-8">
+                  <div className="scan-line" />
+                  <div className="viewfinder viewfinder-live absolute inset-6" style={{ ['--vf' as string]: '#ffffff', ['--vf-size' as string]: '2.5rem' }} />
                   <h3 className="text-lg font-bold text-center">Detecting issue...</h3>
                 </div>
               ) : (
@@ -535,13 +535,13 @@ export default function ReportIssue() {
               <div className="max-w-md mx-auto bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-xl text-left border border-slate-100 dark:border-slate-800">
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <div className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1">Model Detection</div>
+                    <div className="text-xs font-black text-blue-600 capitalize mb-1">Model Detection</div>
                     <h3 className="text-2xl font-black text-slate-900 dark:text-white capitalize">
                       {detection?.issueType ? formatIssueType(detection.issueType) : 'Invalid Image'}
                     </h3>
                   </div>
                   <div className="text-right">
-                    <div className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">Detection Accuracy</div>
+                    <div className="text-xs font-black text-emerald-600 capitalize mb-1">Detection Accuracy</div>
                     <div className="text-3xl font-black text-emerald-500">
                       {Math.round((detection?.confidence || 0) * 100)}%
                     </div>
@@ -587,7 +587,7 @@ export default function ReportIssue() {
               <button
                 onClick={handleDetectionNextStep}
                 disabled={isAnalyzing || (Boolean(invalidDetectionMessage) && !manualIssueType)}
-                className="flex-2 py-4 rounded-2xl bg-blue-600 text-white font-bold shadow-xl shadow-blue-500/20 hover:bg-blue-700 transition-all disabled:opacity-50"
+                className="flex-2 py-4 rounded-2xl bg-blue-600 text-white font-bold shadow-xl hover:bg-blue-700 transition-all disabled:opacity-50"
               >
                 {t('next_step')}
               </button>
@@ -609,7 +609,7 @@ export default function ReportIssue() {
               </h2>
             </div>
 
-            <div className="relative h-80 rounded-[2.5rem] overflow-hidden shadow-2xl mb-6 border-4 border-white dark:border-slate-800">
+            <div className="relative isolate h-80 rounded-3xl overflow-hidden shadow-2xl mb-6 border-4 border-white dark:border-slate-800">
               {!location ? (
                 <div className="absolute inset-0 bg-slate-100 dark:bg-slate-900 flex flex-col items-center justify-center">
                   {isDetectingLocation ? (
@@ -674,7 +674,7 @@ export default function ReportIssue() {
                   <MapPin className="text-blue-600" size={24} />
                 </div>
                 <div className="text-left">
-                  <div className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1">Current Ward</div>
+                  <div className="text-xs font-black text-blue-600 capitalize mb-1">Current Ward</div>
                   <div className="font-bold text-slate-900 dark:text-white text-lg">
                     {location?.ward || "Detecting..."}
                   </div>
@@ -686,7 +686,7 @@ export default function ReportIssue() {
             )} */}
 
             <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 text-left mb-8">
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Manual Address Fallback</div>
+              <div className="text-xs font-black text-slate-400 capitalize mb-4">Manual Address Fallback</div>
               <div className="relative">
                 <input 
                   type="text"
@@ -713,7 +713,7 @@ export default function ReportIssue() {
               <button
                 onClick={() => setStep(4)}
                 disabled={!location || isDetectingLocation}
-                className="flex-2 py-4 rounded-2xl bg-blue-600 text-white font-bold shadow-xl shadow-blue-500/20 hover:bg-blue-700 transition-all"
+                className="flex-2 py-4 rounded-2xl bg-blue-600 text-white font-bold shadow-xl hover:bg-blue-700 transition-all"
               >
                 {t('next_step')}
               </button>
@@ -738,7 +738,7 @@ export default function ReportIssue() {
             <div className="space-y-6 text-left">
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Issue Type</div>
+                  <div className="text-xs font-black text-slate-400 capitalize mb-2">Issue Type</div>
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center dark:bg-blue-900/20">
                       <TrendingUp size={16} className="text-blue-600" />
@@ -749,7 +749,7 @@ export default function ReportIssue() {
                   </div>
                 </div>
                 <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Severity</div>
+                  <div className="text-xs font-black text-slate-400 capitalize mb-2">Severity</div>
                   <div className="flex items-center gap-3">
                     <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
                       (detection?.severity || 5) > 7 ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/20' : 'bg-amber-50 text-amber-600 dark:bg-amber-900/20'
@@ -766,7 +766,7 @@ export default function ReportIssue() {
               </div>
 
               <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800">
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Assigned Department</div>
+                <div className="text-xs font-black text-slate-400 capitalize mb-4">Assigned Department</div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center dark:bg-indigo-900/20">
@@ -785,7 +785,7 @@ export default function ReportIssue() {
 
               {!isDuplicate && (
                 <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Additional Details</div>
+                  <div className="text-xs font-black text-slate-400 capitalize mb-4">Additional Details</div>
                   <textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -834,7 +834,7 @@ export default function ReportIssue() {
                 <button
                   onClick={handleSubmit}
                   disabled={isSaving || isDuplicate}
-                  className="w-full py-5 rounded-4xl bg-blue-600 text-white font-black text-lg shadow-2xl shadow-blue-500/30 hover:bg-blue-700 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                  className="w-full py-5 rounded-3xl bg-blue-600 text-white font-black text-lg shadow-2xl hover:bg-blue-700 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
                 >
                   {isSaving ? (
                     <>
@@ -880,22 +880,22 @@ export default function ReportIssue() {
               Your report has been successfully logged and routed to the relevant department.
             </p>
             
-            <div className="bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden">
+            <div className="bg-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-2xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
               
               <div className="relative z-10">
-                <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Complaint ID</div>
-                <div className="text-5xl font-black text-blue-400 mb-10 tabular-nums">
+                <div className="text-xs font-black text-slate-500 capitalize mb-4">Complaint ID</div>
+                <div className="break-words text-3xl sm:text-5xl font-black text-marigold mb-10 tabular-nums">
                   {complaintId}
                 </div>
                 
                 <div className="grid grid-cols-2 gap-8 text-left">
                   <div className="space-y-1">
-                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Department</div>
+                    <div className="text-xs font-black text-slate-500 capitalize">Department</div>
                     <div className="font-bold text-lg capitalize">{detection?.department || 'General'}</div>
                   </div>
                   <div className="space-y-1">
-                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Resolution ETA</div>
+                    <div className="text-xs font-black text-slate-500 capitalize">Resolution ETA</div>
                     <div className="font-bold text-lg">2-3 Working Days</div>
                   </div>
                 </div>

@@ -1,3 +1,280 @@
 @import "tailwindcss";
 
 @variant dark (&:where(.dark, .dark *));
+
+/*
+  NazarAI design tokens.
+  Colours are drawn from the logo: enamel blue (street signs) and iris green.
+  Marigold is reserved for the main call to action on blue surfaces.
+  Overriding the Tailwind scales here restyles every screen from one place.
+*/
+@theme {
+  --font-sans: "Mukta", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anek Latin", "Anek Devanagari", "Mukta", ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+
+  --color-blue-50: #edf5fb;
+  --color-blue-100: #d8e9f6;
+  --color-blue-200: #b2d2ea;
+  --color-blue-300: #7fb3da;
+  --color-blue-400: #4690c4;
+  --color-blue-500: #1f74b0;
+  --color-blue-600: #0f5c96;
+  --color-blue-700: #0b4a7b;
+  --color-blue-800: #0a3b62;
+  --color-blue-900: #0a2f4d;
+
+  --color-emerald-50: #eff8ea;
+  --color-emerald-100: #dcf0d1;
+  --color-emerald-200: #bbe0a7;
+  --color-emerald-400: #6fb84a;
+  --color-emerald-500: #4b9a2c;
+  --color-emerald-600: #37791f;
+  --color-emerald-700: #2c611a;
+
+  --color-slate-50: #f4f7f9;
+  --color-slate-100: #e9eff3;
+  --color-slate-200: #d6e0e7;
+  --color-slate-300: #b6c5d0;
+  --color-slate-400: #62768a;
+  --color-slate-500: #506477;
+  --color-slate-600: #3f5263;
+  --color-slate-700: #2f4050;
+  --color-slate-800: #1c2d3c;
+  --color-slate-900: #102231;
+  --color-slate-950: #0a1722;
+
+  --color-marigold: #f7b52c;
+  --color-marigold-deep: #e9a113;
+
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
+
+  --shadow-sm: none;
+  --shadow-md: 0 1px 2px rgb(16 34 49 / 0.08);
+  --shadow-lg: 0 2px 6px rgb(16 34 49 / 0.08);
+  --shadow-xl: 0 4px 14px rgb(16 34 49 / 0.08);
+  --shadow-2xl: 0 12px 32px rgb(16 34 49 / 0.14);
+}
+
+@layer base {
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled), select, [role="button"] { cursor: pointer; }
+
+  :focus-visible {
+    outline: 3px solid var(--color-marigold-deep);
+    outline-offset: 2px;
+  }
+
+  /* 16px stops iOS zooming the page when a field is focused. */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]), select, textarea { font-size: 16px !important; }
+  }
+}
+
+@layer components {
+  /* Signature: the four viewfinder corners of the "nazar" (gaze). */
+  .viewfinder {
+    --vf: var(--color-blue-600);
+    --vf-size: 1.5rem;
+    --vf-width: 3px;
+    background:
+      linear-gradient(var(--vf) 0 0) 0 0 / var(--vf-size) var(--vf-width),
+      linear-gradient(var(--vf) 0 0) 0 0 / var(--vf-width) var(--vf-size),
+      linear-gradient(var(--vf) 0 0) 100% 0 / var(--vf-size) var(--vf-width),
+      linear-gradient(var(--vf) 0 0) 100% 0 / var(--vf-width) var(--vf-size),
+      linear-gradient(var(--vf) 0 0) 0 100% / var(--vf-size) var(--vf-width),
+      linear-gradient(var(--vf) 0 0) 0 100% / var(--vf-width) var(--vf-size),
+      linear-gradient(var(--vf) 0 0) 100% 100% / var(--vf-size) var(--vf-width),
+      linear-gradient(var(--vf) 0 0) 100% 100% / var(--vf-width) var(--vf-size);
+    background-repeat: no-repeat;
+  }
+
+  /* On phones each table row becomes a labelled card; no sideways scrolling. */
+  @media (max-width: 1023px) {
+    .stack-table, .stack-table tbody { display: block; min-width: 0; width: 100%; }
+    .stack-table thead { display: none; }
+    .stack-table tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem 1rem;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--color-slate-200);
+      border-radius: var(--radius-2xl);
+    }
+    .stack-table td { display: block; padding: 0 !important; text-align: left; overflow-wrap: anywhere; }
+    .stack-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.125rem;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--color-slate-500);
+    }
+    .stack-table td[data-wide], .stack-table td[colspan] { grid-column: 1 / -1; }
+    .stack-table td.text-right { text-align: left; align-self: end; }
+    .stack-table td > .justify-end { justify-content: flex-start; }
+  }
+}
+
+/* ---- Landing film ---- */
+.hero-title {
+  font-size: clamp(2.6rem, 6.2vw, 6rem);
+  font-stretch: 122%;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.section-title {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  font-stretch: 122%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+/* Beside the city on laptops: stay clear of the markers. */
+@media (min-width: 1024px) { .hero-title { max-width: 46vw; font-size: clamp(3rem, 5vw, 6rem); } }
+/* Devanagari needs room for its marks and joined headline. */
+:lang(hi) .hero-title, :lang(hi) .section-title { line-height: 1.18; letter-spacing: 0; font-stretch: 100%; }
+:lang(hi) :is(h1, h2, h3, h4, .font-display) { letter-spacing: 0; }
+.stat-figure {
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 15vw, 14rem);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.help-figure {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 8.5vw, 8rem);
+  font-stretch: 118%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+/* Keeps text readable without hiding the city. */
+.film-shade { background: linear-gradient(180deg, rgb(6 26 45 / 0.72), transparent 58%); }
+@media (min-width: 1024px) {
+  .film-shade { background: linear-gradient(90deg, rgb(6 26 45 / 0.6), transparent 56%); }
+}
+.city-marker {
+  position: absolute;
+  width: calc(3.4rem * var(--grow, 1));
+  height: calc(3rem * var(--grow, 1));
+  translate: -50% -50%;
+  --vf-size: 0.85rem;
+  animation: lock-on 2.8s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+.city-marker-label {
+  position: absolute;
+  bottom: calc(1.9rem * var(--grow, 1));
+  translate: -50% 0;
+  white-space: nowrap;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-slate-900);
+}
+@keyframes lock-on { 0%, 100% { scale: 1.16; } 45%, 70% { scale: 1; } }
+
+.cta {
+  display: inline-flex;
+  min-height: 3.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-radius: var(--radius-3xl);
+  background: var(--color-marigold);
+  padding: 0 1.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-slate-900);
+  transition: background-color 200ms, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cta:hover { background: #ffc64f; }
+.cta:active { transform: scale(0.97); }
+.cta-arrow { transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1); }
+.cta:hover .cta-arrow { transform: translateX(5px); }
+.cta-ghost { background: rgb(6 26 45 / 0.55); color: #fff; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.7); }
+.cta-ghost:hover { background: rgb(6 26 45 / 0.85); }
+
+.nudge { animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(5px); } }
+
+.live-dot { position: relative; width: 0.75rem; height: 0.75rem; border-radius: 99px; background: var(--color-emerald-500); }
+.live-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: ping-out 2s ease-out infinite; }
+@keyframes ping-out { to { transform: scale(3.2); opacity: 0; } }
+
+.review-rail {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  --rail: max(1rem, calc((100vw - 88rem) / 2 + 2.5rem));
+  padding-inline: var(--rail);
+  scroll-padding-inline: var(--rail);
+}
+@media (min-width: 640px) { .review-rail { --rail: max(1.5rem, calc((100vw - 88rem) / 2 + 2.5rem)); } }
+@media (min-width: 1024px) { .review-rail { --rail: max(2.5rem, calc((100vw - 88rem) / 2 + 2.5rem)); } }
+
+/* ---- Portal banner ---- */
+.portal-title { font-size: clamp(1.9rem, 3.6vw, 3.1rem); font-stretch: 120%; font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; }
+:lang(hi) .portal-title { line-height: 1.2; letter-spacing: 0; font-stretch: 100%; }
+.portal-shade { background: linear-gradient(100deg, #0a2743 32%, rgb(10 39 67 / 0.55) 62%, transparent 88%); }
+@media (max-width: 767px) { .portal-shade { background: rgb(10 39 67 / 0.72); } }
+.twinkle { animation: twinkle 6s ease-in-out infinite; }
+@keyframes twinkle { 0%, 70%, 100% { opacity: 1; } 80% { opacity: 0.15; } }
+.rise { animation: rise 500ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+
+/* The name, setting like a sun behind the page edge. */
+.footer-mark { margin: 1.5rem 0 -0.24em; font-family: var(--font-display); font-size: min(19.5vw, 19rem); font-stretch: 122%; font-weight: 800; line-height: 1; letter-spacing: -0.06em; white-space: nowrap; color: var(--color-blue-600); }
+
+/* ---- Product motion ---- */
+.nav-link { background: linear-gradient(var(--color-marigold) 0 0) 0 100% / 0 3px no-repeat; padding-block: 0.35rem; transition: background-size 350ms cubic-bezier(0.16, 1, 0.3, 1); }
+.nav-link:hover, .nav-link:focus-visible { background-size: 100% 3px; }
+.viewfinder-live { animation: breathe 3.2s ease-in-out infinite; }
+@keyframes breathe { 50% { inset: 1.4rem; } }
+.scan-line {
+  position: absolute; inset-inline: 0; top: 0; height: 30%;
+  background: linear-gradient(180deg, transparent, rgb(95 208 255 / 0.55));
+  border-bottom: 3px solid #8fe0ff;
+  animation: sweep 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+@keyframes sweep { from { transform: translateY(-100%); } to { transform: translateY(334%); } }
+
+/* Hero scene: the gaze settles on one problem at a time. */
+@keyframes gaze {
+  0%, 28% { opacity: 1; transform: scale(1); }
+  36%, 92% { opacity: 0.4; transform: scale(1.1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.gaze { animation: gaze 9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

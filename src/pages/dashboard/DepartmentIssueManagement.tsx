@@ -1,3 +1,6 @@
+import PortalHero from '../../components/PortalHero';
+import { departmentLabel } from '../../utils/departments';
+import IssueImage from '../../components/IssueImage';
 import { useState, useEffect, useMemo } from 'react';
 import { Search, Filter, Download, MoreVertical, Eye, CheckCircle, Clock, AlertTriangle, MapPin, Users, X, Calendar, Info, Maximize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -207,13 +210,14 @@ export default function DepartmentIssueManagement() {
 
   return (
     <div className="space-y-6">
+      <PortalHero title="Reports" />
+
       {/* Tabs */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h3 className="mb-4 text-lg font-black text-slate-900 dark:text-white">Reports</h3>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTab('all')}
-            className={`rounded-xl px-3 py-2 text-xs font-black uppercase tracking-wide transition ${
+            className={`rounded-xl px-3 py-2 text-xs font-black capitalize transition ${
               activeTab === 'all'
                 ? 'bg-blue-600 text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
@@ -223,7 +227,7 @@ export default function DepartmentIssueManagement() {
           </button>
           <button
             onClick={() => setActiveTab('recomplaints')}
-            className={`rounded-xl px-3 py-2 text-xs font-black uppercase tracking-wide transition ${
+            className={`rounded-xl px-3 py-2 text-xs font-black capitalize transition ${
               activeTab === 'recomplaints'
                 ? 'bg-amber-600 text-white'
                 : 'bg-amber-100 text-amber-700 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:hover:bg-amber-900/50'
@@ -287,15 +291,10 @@ export default function DepartmentIssueManagement() {
           >
             {/* Image Section */}
             <div className="relative h-48 w-full overflow-hidden">
-              <img
-                src={issue.imageUrl || `https://picsum.photos/seed/${issue.type}-${issue.id}/600/400`}
-                alt={issue.type}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                referrerPolicy="no-referrer"
-              />
+              <IssueImage src={issue.imageUrl} type={issue.type} className="h-full w-full transition-transform duration-500 group-hover:scale-110" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60" />
               <div className="absolute top-4 right-4">
-                <div className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-lg ${
+                <div className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-black capitalize shadow-lg ${
                   issue.severity >= 8 ? 'bg-rose-500 text-white' :
                   issue.severity >= 5 ? 'bg-amber-500 text-white' :
                   'bg-blue-500 text-white'
@@ -335,7 +334,7 @@ export default function DepartmentIssueManagement() {
               </div>
 
               {issue.isReopened && (
-                <div className="mb-3 rounded-lg bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-900/50 px-3 py-2 text-xs font-black uppercase text-amber-700 dark:text-amber-300">
+                <div className="mb-3 rounded-lg bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-900/50 px-3 py-2 text-xs font-black capitalize text-amber-700 dark:text-amber-300">
                   ⚠️ Reopen by Citizen - Re-assess needed
                 </div>
               )}
@@ -345,8 +344,8 @@ export default function DepartmentIssueManagement() {
                   <div className="h-6 w-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
                     <Users size={12} className="text-slate-500" />
                   </div>
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tighter">
-                    {issue.department}
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400 capitalize tracking-tighter">
+                    {departmentLabel(issue.department, t)}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
@@ -372,7 +371,7 @@ export default function DepartmentIssueManagement() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl border border-slate-200 dark:border-slate-800"
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800"
             >
               {/* Close Button */}
               <button
@@ -390,16 +389,11 @@ export default function DepartmentIssueManagement() {
                       className="relative h-64 w-full rounded-3xl overflow-hidden shadow-inner bg-slate-100 dark:bg-slate-800 cursor-zoom-in group/img"
                       onClick={() => setShowFullImage(true)}
                     >
-                      <img
-                        src={selectedIssue.imageUrl || `https://picsum.photos/seed/${selectedIssue.type}-${selectedIssue.id}/600/400`}
-                        alt={selectedIssue.type}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover/img:scale-105"
-                        referrerPolicy="no-referrer"
-                      />
+                      <IssueImage src={selectedIssue.imageUrl} type={selectedIssue.type} className="h-full w-full transition-transform duration-500 group-hover/img:scale-105" />
                       <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/20 transition-colors flex items-center justify-center opacity-0 group-hover/img:opacity-100">
                         <Maximize2 className="text-white" size={32} />
                       </div>
-                      <div className={`absolute top-4 left-4 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest shadow-lg ${
+                      <div className={`absolute top-4 left-4 px-4 py-1.5 rounded-full text-xs font-black capitalize shadow-lg ${
                         selectedIssue.severity >= 8 ? 'bg-rose-500 text-white' :
                         selectedIssue.severity >= 5 ? 'bg-amber-500 text-white' :
                         'bg-blue-500 text-white'
@@ -409,7 +403,7 @@ export default function DepartmentIssueManagement() {
                     </div>
 
                     <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                      <h5 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">{t('description')}</h5>
+                      <h5 className="text-xs font-black text-slate-400 capitalize mb-3">{t('description')}</h5>
                       <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed font-medium">
                         {selectedIssue.description || t('no_description_provided')}
                       </p>
@@ -420,7 +414,7 @@ export default function DepartmentIssueManagement() {
                       <div className="p-6 rounded-3xl bg-amber-50/50 dark:bg-amber-900/10 border border-amber-100/50 dark:border-amber-800/20">
                         <div className="flex items-center gap-2 mb-3">
                           <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-                          <h5 className="text-xs font-black text-amber-600 dark:text-amber-400 uppercase tracking-widest">Citizen Feedback</h5>
+                          <h5 className="text-xs font-black text-amber-600 dark:text-amber-400 capitalize">Citizen Feedback</h5>
                         </div>
                         <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed font-medium">
                           {selectedIssue.citizen_feedback}
@@ -454,9 +448,9 @@ export default function DepartmentIssueManagement() {
                         <div className="flex items-start gap-3">
                           <div className="text-2xl">⚠️</div>
                           <div>
-                            <h5 className="text-sm font-black text-amber-900 dark:text-amber-200 uppercase tracking-widest mb-2">Complaint Reopened by Citizen</h5>
+                            <h5 className="text-sm font-black text-amber-900 dark:text-amber-200 capitalize mb-2">Complaint Reopened by Citizen</h5>
                             <div className="space-y-2 text-sm text-amber-800 dark:text-amber-300">
-                              <p><span className="font-bold">Original Department:</span> {selectedIssue.originalDepartment || 'Unknown'}</p>
+                              <p><span className="font-bold">Original Department:</span> {selectedIssue.originalDepartment ? departmentLabel(selectedIssue.originalDepartment, t) : 'Unknown'}</p>
                               <p><span className="font-bold">Reopened Status:</span> {selectedIssue.isReopened ? '✗ Not Satisfied' : '✓ Satisfied'}</p>
                               {selectedIssue.citizenFeedback && (
                                 <p><span className="font-bold">Citizen Feedback:</span> {selectedIssue.citizenFeedback}</p>
@@ -473,11 +467,11 @@ export default function DepartmentIssueManagement() {
                           <MapPin size={20} />
                         </div>
                         <div>
-                          <h6 className="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-1">{t('location')}</h6>
+                          <h6 className="text-xs font-black text-blue-400 capitalize mb-1">{t('location')}</h6>
                           <p className="text-sm font-bold text-slate-900 dark:text-white">
                             {selectedIssue.ward ? `${selectedIssue.ward}, ` : ''}{selectedIssue.location}
                           </p>
-                          <p className="text-[10px] font-medium text-slate-500 mt-1">
+                          <p className="text-xs font-medium text-slate-500 mt-1">
                             {selectedIssue.lat.toFixed(6)}, {selectedIssue.lng.toFixed(6)}
                           </p>
                         </div>
@@ -488,7 +482,7 @@ export default function DepartmentIssueManagement() {
                           <Calendar size={20} />
                         </div>
                         <div>
-                          <h6 className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1">{t('reported_on')}</h6>
+                          <h6 className="text-xs font-black text-indigo-400 capitalize mb-1">{t('reported_on')}</h6>
                           <p className="text-sm font-bold text-slate-900 dark:text-white">
                             {new Date(selectedIssue.reportedAt || selectedIssue.createdAt || new Date()).toLocaleDateString('en-IN', {
                               day: 'numeric',
@@ -506,9 +500,9 @@ export default function DepartmentIssueManagement() {
                           <Info size={20} />
                         </div>
                         <div>
-                          <h6 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{t('department')}</h6>
-                          <p className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                            {selectedIssue.department}
+                          <h6 className="text-xs font-black text-slate-400 capitalize mb-1">{t('department')}</h6>
+                          <p className="text-sm font-bold text-slate-900 dark:text-white capitalize">
+                            {departmentLabel(selectedIssue.department, t)}
                           </p>
                         </div>
                       </div>
@@ -518,7 +512,7 @@ export default function DepartmentIssueManagement() {
                           <Info size={20} />
                         </div>
                         <div>
-                          <h6 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Citizen Contact</h6>
+                          <h6 className="text-xs font-black text-slate-400 capitalize mb-1">Citizen Contact</h6>
                           <p className="text-sm font-bold text-slate-900 dark:text-white">
                             {selectedIssue.citizenName || 'Unknown Citizen'}
                           </p>
@@ -530,16 +524,16 @@ export default function DepartmentIssueManagement() {
                     </div>
 
                     <div className="pt-4 space-y-3">
-                      <h5 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Update Status</h5>
+                      <h5 className="text-xs font-black text-slate-400 capitalize mb-1">Update Status</h5>
                       <div className="grid grid-cols-3 gap-2">
                         {['reported', 'in_progress', 'resolved'].map((status) => (
                           <button
                             key={status}
                             disabled={updatingStatus || selectedIssue.status === status}
                             onClick={() => handleStatusChangeClick(status)}
-                            className={`py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all ${
+                            className={`py-2 rounded-xl text-xs font-black capitalize transition-all ${
                               selectedIssue.status === status
-                                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-blue-900/20'
+                                ? 'bg-blue-600 text-white shadow-lg'
                                 : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700'
                             } disabled:opacity-50`}
                           >
@@ -549,7 +543,7 @@ export default function DepartmentIssueManagement() {
                       </div>
                       <button 
                         onClick={() => setSelectedIssue(null)}
-                        className="w-full py-4 mt-4 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black text-sm uppercase tracking-widest hover:opacity-90 transition-opacity"
+                        className="w-full py-4 mt-4 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black text-sm capitalize hover:opacity-90 transition-opacity"
                       >
                         {t('close')}
                       </button>

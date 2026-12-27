@@ -83,13 +83,13 @@ const allowedIssueTypes = new Set([
   'road_damage',
   'road_crack',
   
-  // BSES / NDMC - Electrical & Wires
+  // Electricity Department - Electrical & Wires
   'broken_streetlight',
   'street_light',
   'hanging_wire',
   'light_outage',
   
-  // DJB (Delhi Jal Board) - Water & Sewage
+  // Water Supply & Sewerage Board - Water & Sewage
   'water_leakage',
   'pipe_burst',
   'sewage_leak',
@@ -102,7 +102,7 @@ const allowedIssueTypes = new Set([
   'fallen_tree',
   'tree_gira',
   
-  // Delhi Fire Services
+  // Fire Services
   'fire',
   'accident',
   

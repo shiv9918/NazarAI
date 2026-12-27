@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { pool } from '../config/db';
 import { requireAuth } from '../middleware/auth';
 import { UserRole } from '../types/auth';
+import { normalizeDepartment, validDepartments } from '../utils/reportAssignment';
 import { getWeather48hSummary, RainfallSeverity } from '../services/weatherService';
 
 const router = Router();
@@ -54,8 +55,8 @@ const sendAlertSchema = z.object({
   force: z.boolean().optional(),
 });
 
-// The list of departments that can receive weather alerts.
-const VALID_DEPARTMENTS = ['roads', 'sanitation', 'electrical', 'water', 'administration'] as const;
+// Every department receives weather alerts, under the same codes that accounts and reports use.
+const ALERT_DEPARTMENTS = [...validDepartments];
 
 // Every route below requires the user to be logged in.
 router.use(requireAuth);
@@ -200,7 +201,7 @@ router.post('/send-alert', async (req, res) => {
         message,
         weather.rainfall48hMm,
         weather.source,
-        VALID_DEPARTMENTS,
+        ALERT_DEPARTMENTS,
         currentUser.id,
       ]
     );
@@ -212,7 +213,7 @@ router.post('/send-alert', async (req, res) => {
       `INSERT INTO weather_department_notifications (alert_id, department)
        SELECT $1, UNNEST($2::text[])
        ON CONFLICT (alert_id, department) DO NOTHING`,
-      [alert.id, VALID_DEPARTMENTS]
+      [alert.id, ALERT_DEPARTMENTS]
     );
 
     return res.json({
@@ -242,7 +243,7 @@ router.get('/department-notifications', async (req, res) => {
     return res.status(403).json({ message: 'Only department users can view these notifications.' });
   }
 
-  const department = currentUser.department;
+  const department = normalizeDepartment(currentUser.department);
   if (!department) {
     return res.status(400).json({ message: 'No department assigned for this user.' });
   }
@@ -300,7 +301,7 @@ router.post('/department-notifications/:notificationId/ack', async (req, res) =>
     return res.status(403).json({ message: 'Only department users can acknowledge notifications.' });
   }
 
-  const department = currentUser.department;
+  const department = normalizeDepartment(currentUser.department);
   if (!department) {
     return res.status(400).json({ message: 'No department assigned for this user.' });
   }

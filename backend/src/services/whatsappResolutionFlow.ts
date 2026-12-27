@@ -97,18 +97,18 @@ type PendingFeedbackRow = {
 function departmentToLabel(department: string) {
   const map: Record<string, string> = {
     pwd: 'PWD (Public Works Department)',
-    bses: 'BSES / NDMC (Electrical)',
-    djb: 'DJB (Delhi Jal Board)',
+    bses: 'Electricity Department',
+    djb: 'Water Supply & Sewerage Board',
     traffic_police: 'Traffic Police',
     forest_dept: 'Forest Department',
-    fire_services: 'Delhi Fire Services',
+    fire_services: 'Fire Services',
     sanitation: 'Sanitation Department',
     administration: 'Municipal Administration',
     
     // Legacy mappings for backward compatibility
     roads: 'PWD (Public Works Department)',
-    electrical: 'BSES / NDMC (Electrical)',
-    water: 'DJB (Delhi Jal Board)',
+    electrical: 'Electricity Department',
+    water: 'Water Supply & Sewerage Board',
   };
 
   return map[department] || `${department} Department`;

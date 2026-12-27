@@ -10,6 +10,10 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
   const { i18n } = useTranslation();
   const [language, setLanguage] = useState(i18n.language || 'en');
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const toggleLanguage = () => {
     const newLang = language === 'en' ? 'hi' : 'en';
     setLanguage(newLang);
