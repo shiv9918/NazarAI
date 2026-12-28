@@ -238,7 +238,7 @@ export function createCity(canvas: HTMLCanvasElement, compact: boolean): CityHan
   ]);
 
   /* Department building */
-  const deptMaterial = new THREE.MeshLambertMaterial({ color: '#1f74b0', emissive: '#f7b52c', emissiveIntensity: 0 });
+  const deptMaterial = new THREE.MeshLambertMaterial({ color: '#1f74b0', emissive: '#5fb8f0', emissiveIntensity: 0 });
   const dept = new THREE.Group();
   const block = (w: number, h: number, d: number, y: number, mat: THREE.Material) => {
     const m = new THREE.Mesh(box, mat);
@@ -262,7 +262,7 @@ export function createCity(canvas: HTMLCanvasElement, compact: boolean): CityHan
   const train = new THREE.Group();
   for (let i = 0; i < 4; i++) {
     const car = new THREE.Mesh(box, flat('#e9eff3')); car.scale.set(4.6, 1.3, 1.4); car.position.set(i * 4.8, 5.15, -GRID * 2);
-    const stripe = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: '#f7b52c' })); stripe.scale.set(4.62, 0.4, 1.44); stripe.position.copy(car.position).setY(5.3);
+    const stripe = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: '#1f74b0' })); stripe.scale.set(4.62, 0.4, 1.44); stripe.position.copy(car.position).setY(5.3);
     train.add(car, stripe);
   }
   scene.add(train);
@@ -409,9 +409,9 @@ export function createCity(canvas: HTMLCanvasElement, compact: boolean): CityHan
   const path = new THREE.CurvePath<THREE.Vector3>();
   for (let i = 0; i < ROUTE.length - 1; i++) path.add(new THREE.LineCurve3(ROUTE[i], ROUTE[i + 1]));
   const tube = new THREE.TubeGeometry(path, 160, 0.16, 6, false);
-  const route = effect(tube, '#ffc247');
+  const route = effect(tube, '#5fd0ff');
   const routeCount = tube.index!.count;
-  const pulse = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ffd577', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const pulse = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#a9e4ff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   pulse.scale.setScalar(4);
   scene.add(pulse);
 

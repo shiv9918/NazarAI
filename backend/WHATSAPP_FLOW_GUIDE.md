@@ -301,6 +301,7 @@
  */
 
 // Example: How to test this via curl/postman
+// Unsigned requests like these only work locally, with TWILIO_AUTH_TOKEN left empty.
 /*
 curl -X POST http://localhost:5000/api/whatsapp/webhook \
   -H "Content-Type: application/x-www-form-urlencoded" \

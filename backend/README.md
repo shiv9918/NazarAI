@@ -14,6 +14,12 @@
 - `POST /api/auth/login`
 - `GET /api/auth/me` (Bearer token)
 
+## Staff accounts
+
+Anyone can sign up as a citizen. Municipal, department and admin accounts also need the code in `STAFF_SIGNUP_CODE`. While it is empty, new staff accounts cannot be created; existing ones keep working.
+
+Make a code with `openssl rand -hex 16`, share it privately, and change it when someone leaves.
+
 ## WhatsApp Reporting (Twilio)
 
 Citizens can submit reports by WhatsApp photo + location text using Twilio webhook integration.
@@ -23,7 +29,8 @@ Citizens can submit reports by WhatsApp photo + location text using Twilio webho
 - `TWILIO_ACCOUNT_SID`
 - `TWILIO_AUTH_TOKEN`
 - `TWILIO_WHATSAPP_NUMBER` (example: `whatsapp:+14155238886` for sandbox)
-- `GEMINI_API_KEY` (for image issue detection)
+- `GEMINI_API_KEY` (for image issue detection, on WhatsApp and in the web portal)
+- `GEMINI_MODEL` (optional, defaults to `gemini-3.8-flash`). Remove it if it is still set to `gemini-2.5-flash`: Google retired that model on December 1, 2026 and sends its requests to a smaller one.
 
 ### Twilio setup
 
@@ -36,7 +43,8 @@ Example local URL via ngrok:
 
 `https://<ngrok-id>.ngrok-free.app/api/whatsapp/webhook`
 
-3. Citizen must have their WhatsApp number saved in profile `phone` field in app settings.
+3. Every incoming message must carry a valid Twilio signature. The address saved in Twilio has to match the one the backend sees. If real messages are rejected, set `TWILIO_WEBHOOK_URL` to that exact address.
+4. Citizen must have their WhatsApp number saved in profile `phone` field in app settings.
 
 ### Incoming message format
 

@@ -1,11 +1,12 @@
-@import "tailwindcss";
+/* Look for class names in src only. Scanning the whole repo also reads the 52 MB file in Models/. */
+@import "tailwindcss" source("./");
 
 @variant dark (&:where(.dark, .dark *));
 
 /*
   NazarAI design tokens.
   Colours are drawn from the logo: enamel blue (street signs) and iris green.
-  Marigold is reserved for the main call to action on blue surfaces.
+  Sky is the accent on dark blue surfaces; the main call to action there is white.
   Overriding the Tailwind scales here restyles every screen from one place.
 */
 @theme {
@@ -49,8 +50,8 @@
   --color-slate-900: #102231;
   --color-slate-950: #0a1722;
 
-  --color-marigold: #f7b52c;
-  --color-marigold-deep: #e9a113;
+  --color-sky: #8fd0f2;
+  --color-focus: #2b86c8;
 
   --radius-lg: 0.5rem;
   --radius-xl: 0.625rem;
@@ -75,7 +76,7 @@
   button:not(:disabled), select, [role="button"] { cursor: pointer; }
 
   :focus-visible {
-    outline: 3px solid var(--color-marigold-deep);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 
@@ -133,40 +134,40 @@
 
 /* ---- Landing film ---- */
 .hero-title {
-  font-size: clamp(2.6rem, 6.2vw, 6rem);
-  font-stretch: 122%;
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.125rem, 3.7vw, 3.75rem);
+  font-stretch: 114%;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .section-title {
-  font-size: clamp(2.25rem, 5vw, 4.5rem);
-  font-stretch: 122%;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+  font-stretch: 114%;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 /* Beside the city on laptops: stay clear of the markers. */
-@media (min-width: 1024px) { .hero-title { max-width: 46vw; font-size: clamp(3rem, 5vw, 6rem); } }
+@media (min-width: 1024px) { .hero-title { max-width: 42vw; } }
 /* Devanagari needs room for its marks and joined headline. */
 :lang(hi) .hero-title, :lang(hi) .section-title { line-height: 1.18; letter-spacing: 0; font-stretch: 100%; }
 :lang(hi) :is(h1, h2, h3, h4, .font-display) { letter-spacing: 0; }
 .stat-figure {
   font-family: var(--font-display);
-  font-size: clamp(6rem, 15vw, 14rem);
-  font-stretch: 125%;
-  font-weight: 800;
-  line-height: 0.85;
-  letter-spacing: -0.06em;
+  font-size: clamp(3.25rem, 6vw, 5.5rem);
+  font-stretch: 114%;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 .help-figure {
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 8.5vw, 8rem);
-  font-stretch: 118%;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-stretch: 114%;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 /* Keeps text readable without hiding the city. */
@@ -185,7 +186,8 @@
 .city-marker-label {
   position: absolute;
   bottom: calc(1.9rem * var(--grow, 1));
-  translate: -50% 0;
+  /* Centred on the marker, but kept 8px inside the screen edges on phones. */
+  translate: clamp(8px - var(--x, 50vw), -50%, 100vw - 100% - 8px - var(--x, 50vw)) 0;
   white-space: nowrap;
   border-radius: 0.5rem;
   background: #fff;
@@ -198,19 +200,19 @@
 
 .cta {
   display: inline-flex;
-  min-height: 3.75rem;
+  min-height: 3.25rem;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
   border-radius: var(--radius-3xl);
-  background: var(--color-marigold);
-  padding: 0 1.75rem;
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--color-slate-900);
+  background: #fff;
+  padding: 0 1.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--color-blue-800);
   transition: background-color 200ms, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.cta:hover { background: #ffc64f; }
+.cta:hover { background: var(--color-blue-100); }
 .cta:active { transform: scale(0.97); }
 .cta-arrow { transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1); }
 .cta:hover .cta-arrow { transform: translateX(5px); }
@@ -247,11 +249,8 @@
 .rise { animation: rise 500ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 
-/* The name, setting like a sun behind the page edge. */
-.footer-mark { margin: 1.5rem 0 -0.24em; font-family: var(--font-display); font-size: min(19.5vw, 19rem); font-stretch: 122%; font-weight: 800; line-height: 1; letter-spacing: -0.06em; white-space: nowrap; color: var(--color-blue-600); }
-
 /* ---- Product motion ---- */
-.nav-link { background: linear-gradient(var(--color-marigold) 0 0) 0 100% / 0 3px no-repeat; padding-block: 0.35rem; transition: background-size 350ms cubic-bezier(0.16, 1, 0.3, 1); }
+.nav-link { background: linear-gradient(var(--color-sky) 0 0) 0 100% / 0 3px no-repeat; padding-block: 0.35rem; transition: background-size 350ms cubic-bezier(0.16, 1, 0.3, 1); }
 .nav-link:hover, .nav-link:focus-visible { background-size: 100% 3px; }
 .viewfinder-live { animation: breathe 3.2s ease-in-out infinite; }
 @keyframes breathe { 50% { inset: 1.4rem; } }

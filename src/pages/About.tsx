@@ -96,7 +96,7 @@ export default function About() {
               { label: t('wards_covered'), value: "272" }
             ].map((stat, i) => (
               <div key={i}>
-                <div className="text-5xl font-black text-marigold mb-2">{stat.value}</div>
+                <div className="text-5xl font-black text-sky mb-2">{stat.value}</div>
                 <div className="text-xs font-bold capitalize text-blue-100">{stat.label}</div>
               </div>
             ))}

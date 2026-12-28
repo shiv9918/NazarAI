@@ -7,6 +7,8 @@ import { z } from 'zod';
 import { pool } from '../config/db';
 import { requireAuth } from '../middleware/auth';
 import { LoginPortalRole, PublicUser, UserRecord, UserRole, USER_ROLES } from '../types/auth';
+import { env } from '../config/env';
+import { canSignUpAs } from '../utils/access';
 import { normalizeDepartment } from '../utils/reportAssignment';
 import { signToken } from '../utils/token';
 import { sendTwilioSmsMessage } from '../services/twilioWhatsapp';
@@ -23,6 +25,7 @@ const signupSchema = z.object({
   password: z.string().min(6),
   phone: z.string().trim().min(8).max(20),
   role: z.enum(USER_ROLES).default('citizen'),
+  staffCode: z.string().trim().max(200).optional().nullable(),
   department: z.string().trim().optional().nullable(),
 });
 
@@ -122,6 +125,10 @@ router.post('/signup', async (req, res) => {
   const department = normalizeDepartment(parsed.data.department);
   const phone = parsed.data.phone.trim();
   const normalizedEmail = email.toLowerCase();
+
+  if (!canSignUpAs(role, parsed.data.staffCode, env.staffSignupCode)) {
+    return res.status(403).json({ message: 'Staff accounts need a valid staff access code. Ask your administrator for it.' });
+  }
 
   // Department is required only for department-role accounts.
   if (role === 'department' && !department) {
@@ -320,9 +327,9 @@ router.patch('/me', requireAuth, async (req, res) => {
     }
   }
 
-  // Only department/admin accounts can change their department.
+  // Officers cannot move themselves to another department, because it decides which reports they see.
   let department = currentUser.department;
-  if ((currentUser.role === 'department' || currentUser.role === 'admin') && payload.department !== undefined) {
+  if (currentUser.role === 'admin' && payload.department !== undefined) {
     department = normalizeDepartment(payload.department) || null;
   }
 

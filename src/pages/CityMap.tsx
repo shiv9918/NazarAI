@@ -10,7 +10,7 @@ export default function CityMap() {
       <PortalHero
         title={t('city_map')}
         subtitle="Explore city-wide issue markers and track civic activity by area."
-        aside={<MapPinned className="h-10 w-10 text-marigold" />}
+        aside={<MapPinned className="h-10 w-10 text-sky" />}
       />
 
       <div className="viewfinder rounded-3xl bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-900/50">

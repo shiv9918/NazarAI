@@ -13,7 +13,7 @@ export default function HeroScene() {
   return (
     <div className="relative aspect-[6/5] w-full overflow-hidden rounded-3xl bg-[#cfe6f3]">
       <svg viewBox="0 0 600 500" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <circle cx="455" cy="92" r="38" fill="#f7b52c" />
+        <circle cx="455" cy="92" r="38" fill="#ffffff" />
         <g fill="#a9cfe4">
           <path d="M0 215h70v-60h55v60h45v-95h70v95h50v-45h80v45h60v-80h60v80h110v150H0z" />
           <path d="M385 135a30 30 0 0 1 60 0z" />
@@ -44,7 +44,7 @@ export default function HeroScene() {
           <circle cx="505" cy="268" r="20" fill="#3f5263" />
           <circle cx="528" cy="276" r="13" fill="#102231" />
           <path fill="#102231" d="M424 356q4-34 22-34t20 34z" />
-          <path fill="#f7b52c" d="m538 356 8-20 16 6-3 14z" />
+          <path fill="#0f5c96" d="m538 356 8-20 16 6-3 14z" />
         </g>
         <g>
           <path fill="#1c2d3c" d="m190 432 34-17 62-4 58 10 18 19-26 19-70 5-62-9z" />

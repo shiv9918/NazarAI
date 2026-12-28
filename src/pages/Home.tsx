@@ -84,12 +84,12 @@ export default function Home() {
           </Suspense>
           <motion.div style={{ opacity: shade }} className="film-shade pointer-events-none absolute inset-0" />
           <motion.div aria-hidden="true" style={{ opacity: progressOpacity }} className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
-            <motion.div style={{ scaleX: progressBar }} className="h-full origin-left bg-marigold" />
+            <motion.div style={{ scaleX: progressBar }} className="h-full origin-left bg-sky" />
           </motion.div>
         </div>
 
         <div className="pointer-events-none relative -mt-[calc(100svh-4rem)]">
-          <div className={`${container} relative flex min-h-[calc(100svh-4rem)] flex-col pb-8 pt-10 sm:pt-14 lg:justify-center lg:py-10`}>
+          <div className={`${container} relative flex min-h-[calc(100svh-4rem)] flex-col pb-20 pt-10 sm:pt-14 lg:justify-center lg:py-10`}>
             <div className="pointer-events-auto max-w-3xl text-white">
               <motion.h1
                 initial={{ opacity: 0, y: 28 }}
@@ -99,7 +99,7 @@ export default function Home() {
               >
                 {t('hero_title')}
               </motion.h1>
-              <p className="mt-5 max-w-lg text-lg text-blue-50 sm:text-xl">{t('hero_subtitle')}</p>
+              <p className="mt-4 max-w-lg text-base text-blue-50 sm:text-lg">{t('hero_subtitle')}</p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <button onClick={() => navigate(isAuthenticated ? '/report' : '/login')} className="cta">
                   <Camera size={22} />
@@ -112,7 +112,8 @@ export default function Home() {
                 </button>
               </div>
             </div>
-            <p className="mt-auto flex items-center gap-2 pt-8 text-white lg:absolute lg:bottom-8">
+            {/* Sits high enough to clear the fold: the emergency strip pushes this first screen down. */}
+            <p className="mt-auto flex items-center gap-2 pt-8 text-white lg:absolute lg:bottom-20">
               <ArrowDown size={18} className="nudge" />
               {t('landing.how_it_works_title')}
             </p>
@@ -127,20 +128,20 @@ export default function Home() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ amount: 0.6 }}
                   transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                  className="pointer-events-auto w-full rounded-3xl bg-white p-6 sm:max-w-md sm:p-9"
+                  className="pointer-events-auto w-full rounded-3xl bg-white p-6 sm:max-w-md sm:p-8"
                 >
                   <div className="flex items-center justify-between">
-                    <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${idx === steps.length - 1 ? 'bg-emerald-500 text-white' : 'bg-blue-600 text-white'}`}>
-                      <step.icon size={28} />
+                    <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${idx === steps.length - 1 ? 'bg-emerald-500 text-white' : 'bg-blue-600 text-white'}`}>
+                      <step.icon size={24} />
                     </span>
                     <span className="flex gap-1.5" aria-hidden="true">
                       {steps.map((s, dot) => (
-                        <span key={s.title} className={`h-2 rounded-full ${dot === idx ? 'w-7 bg-marigold' : dot < idx ? 'w-2 bg-blue-600' : 'w-2 bg-slate-200'}`} />
+                        <span key={s.title} className={`h-2 rounded-full ${dot === idx ? 'w-7 bg-blue-600' : dot < idx ? 'w-2 bg-blue-300' : 'w-2 bg-slate-200'}`} />
                       ))}
                     </span>
                   </div>
-                  <h3 className="mt-5 text-3xl font-bold leading-tight sm:text-4xl">{step.title}</h3>
-                  <p className="mt-2 text-lg text-slate-600 sm:text-xl">{step.description}</p>
+                  <h3 className="mt-5 text-2xl font-bold leading-tight sm:text-[1.75rem]">{step.title}</h3>
+                  <p className="mt-2 text-base text-slate-600 sm:text-lg">{step.description}</p>
                 </motion.div>
               </li>
             ))}
@@ -149,65 +150,65 @@ export default function Home() {
       </section>
 
       {/* Record */}
-      <section className="overflow-hidden py-20 sm:py-32">
+      <section className="overflow-hidden py-14 sm:py-20">
         <div className={container}>
-          <LitText text={`${t('landing.seamless_integration')} ${t('landing.issues_solved_text')}`} className="font-display max-w-5xl text-3xl font-bold leading-[1.15] text-blue-800 sm:text-5xl lg:text-6xl" />
+          <LitText text={`${t('landing.seamless_integration')} ${t('landing.issues_solved_text')}`} className="font-display max-w-3xl text-2xl font-bold leading-snug text-blue-800 sm:text-3xl lg:text-4xl" />
           <h2 className="sr-only">{t('landing.issue_success')}</h2>
-          <dl className="mt-14 grid gap-10 border-t-2 border-slate-900 pt-8 sm:mt-20 md:grid-cols-[1.3fr_1fr_0.9fr] md:items-end">
+          <dl className="mt-10 grid gap-8 border-t border-slate-300 pt-8 sm:mt-12 md:grid-cols-3 md:items-end">
             <div className="flex flex-col-reverse">
-              <dt className="text-xl text-slate-600">{t('landing.issue_solved')}</dt>
+              <dt className="text-lg text-slate-600">{t('landing.issue_solved')}</dt>
               <dd className="stat-figure text-blue-600"><CountUp value="15k+" /></dd>
             </div>
             <div className="flex flex-col-reverse">
-              <dt className="text-xl text-slate-600">{t('landing.success_rate')}</dt>
+              <dt className="text-lg text-slate-600">{t('landing.success_rate')}</dt>
               <dd className="stat-figure text-emerald-500"><CountUp value="98%" /></dd>
             </div>
             <div className="md:pb-1">
-              <dt className="flex items-center gap-3 text-xl font-bold">
+              <dt className="flex items-center gap-3 text-lg font-bold">
                 <span className="live-dot" />
                 {t('landing.status_live')}
               </dt>
-              <dd className="mt-1 text-xl text-slate-600">{t('landing.make_city_smart')}</dd>
+              <dd className="mt-1 text-lg text-slate-600">{t('landing.make_city_smart')}</dd>
             </div>
           </dl>
         </div>
       </section>
 
       {/* Services: the gaze moves to whatever you point at */}
-      <section className="bg-marigold py-16 sm:py-24">
+      <section className="bg-blue-50 py-14 sm:py-20">
         <div className={container}>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <h2 className="section-title">{t('landing.public_services')}</h2>
-              <p className="mt-2 text-xl">{t('landing.explore_more')}</p>
+              <p className="mt-2 text-lg text-slate-600">{t('landing.explore_more')}</p>
             </div>
             <div className="relative w-full md:max-w-md">
-              <Search className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-700" />
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
               <input
                 type="text"
                 aria-label={t('landing.public_services')}
                 placeholder={t('landing.search_services')}
-                className="w-full rounded-2xl border-2 border-slate-900 bg-white py-4 pl-14 pr-4 text-lg text-slate-900 placeholder:text-slate-500"
+                className="w-full rounded-2xl border border-slate-300 bg-white py-3 pl-12 pr-4 text-base text-slate-900 placeholder:text-slate-500"
               />
             </div>
           </div>
-          <div className="mt-10 sm:mt-14">
+          <div className="mt-8 sm:mt-10">
             {services.map((service, idx) => (
               <button
                 key={service.label}
                 onMouseEnter={() => setActive(idx)}
                 onFocus={() => setActive(idx)}
                 onClick={() => setActive(idx)}
-                className="relative flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-8 sm:py-6"
+                className="relative flex w-full items-center justify-between gap-4 px-5 py-3 text-left sm:px-7 sm:py-4"
               >
                 {active === idx && (
-                  <motion.span layoutId="service-gaze" transition={spring} className="viewfinder absolute inset-0" style={{ ['--vf' as string]: '#102231', ['--vf-width' as string]: '4px' }} />
+                  <motion.span layoutId="service-gaze" transition={spring} className="viewfinder absolute inset-0" />
                 )}
-                <span className={`font-display text-3xl font-bold leading-tight transition-transform duration-500 sm:text-6xl ${active === idx ? 'translate-x-1 sm:translate-x-4' : 'opacity-75'}`}>
+                <span className={`font-display text-xl font-bold leading-tight transition-transform duration-500 sm:text-[1.75rem] ${active === idx ? 'translate-x-1 text-blue-700 sm:translate-x-2' : 'text-slate-700'}`}>
                   {service.label}
                 </span>
-                <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl transition-all duration-500 sm:h-20 sm:w-20 ${active === idx ? 'bg-slate-900 text-marigold' : 'text-slate-900 opacity-75'}`}>
-                  <service.icon className="h-7 w-7 sm:h-10 sm:w-10" />
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-all duration-500 sm:h-14 sm:w-14 ${active === idx ? 'bg-blue-600 text-white' : 'text-slate-600'}`}>
+                  <service.icon className="h-6 w-6 sm:h-7 sm:w-7" />
                 </span>
               </button>
             ))}
@@ -216,18 +217,18 @@ export default function Home() {
       </section>
 
       {/* Promises: signboards that stack as you read */}
-      <section className="py-16 sm:py-28">
+      <section className="py-14 sm:py-20">
         <div className={`${container} space-y-4`}>
           {promises.map((item, idx) => (
             <div
               key={item.title}
-              className={`sticky flex min-h-64 flex-col justify-between gap-8 rounded-3xl p-7 sm:min-h-80 sm:p-12 ${['bg-blue-600 text-white', 'bg-emerald-600 text-white', 'bg-blue-100 text-slate-900', 'bg-blue-900 text-white'][idx]}`}
+              className={`sticky flex min-h-48 flex-col justify-between gap-8 rounded-3xl p-6 sm:min-h-56 sm:p-9 ${['bg-blue-600 text-white', 'bg-emerald-600 text-white', 'bg-blue-100 text-slate-900', 'bg-blue-900 text-white'][idx]}`}
               style={{ top: `${5.5 + idx * 1}rem` }}
             >
-              <item.icon className="h-12 w-12 sm:h-16 sm:w-16" strokeWidth={1.75} />
+              <item.icon className="h-9 w-9 sm:h-11 sm:w-11" strokeWidth={1.75} />
               <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
                 <h2 className="section-title">{item.title}</h2>
-                <p className="max-w-md text-xl sm:text-2xl">{item.description}</p>
+                <p className="max-w-md text-base sm:text-lg">{item.description}</p>
               </div>
             </div>
           ))}
@@ -235,21 +236,21 @@ export default function Home() {
       </section>
 
       {/* Reviews */}
-      <section className="overflow-hidden bg-blue-50 py-16 sm:py-24">
+      <section className="overflow-hidden bg-blue-50 py-14 sm:py-20">
         <div className={container}>
           <h2 className="section-title">{t('landing.citizen_reviews')}</h2>
-          <p className="mt-2 text-xl text-slate-600">{t('landing.real_feedback_community')}</p>
+          <p className="mt-2 text-lg text-slate-600">{t('landing.real_feedback_community')}</p>
         </div>
         <div tabIndex={0} role="group" aria-label={t('landing.citizen_reviews')} className="review-rail mt-10">
           {reviews.map((item) => (
-            <figure key={item.name} className="flex w-[84vw] shrink-0 snap-start flex-col justify-between gap-10 rounded-3xl bg-white p-7 sm:w-[34rem] sm:p-10">
-              <blockquote className="font-display text-2xl font-bold leading-snug sm:text-4xl">“{item.review}”</blockquote>
-              <figcaption className="flex items-end justify-between gap-4 text-lg">
+            <figure key={item.name} className="flex w-[84vw] shrink-0 snap-start flex-col justify-between gap-8 rounded-3xl bg-white p-6 sm:w-[26rem] sm:p-8">
+              <blockquote className="font-display text-lg font-semibold leading-snug sm:text-[1.375rem]">“{item.review}”</blockquote>
+              <figcaption className="flex items-end justify-between gap-4 text-base">
                 <span>
                   <span className="block font-bold">{item.name}</span>
                   <span className="text-slate-600">{item.role}</span>
                 </span>
-                <span className="text-marigold-deep" role="img" aria-label="5 / 5">★★★★★</span>
+                <span className="text-blue-600" role="img" aria-label="5 / 5">★★★★★</span>
               </figcaption>
             </figure>
           ))}
@@ -257,17 +258,17 @@ export default function Home() {
       </section>
 
       {/* Officials and updates */}
-      <section className="py-16 sm:py-24">
+      <section className="py-14 sm:py-20">
         <div className={`${container} grid gap-14 lg:grid-cols-2 lg:gap-24`}>
           <div>
-            <h2 className="text-3xl font-bold sm:text-4xl">{t('landing.government_officials')}</h2>
-            <p className="mt-1 text-lg text-slate-600">{t('landing.meet_city_leaders')}</p>
+            <h2 className="text-2xl font-bold sm:text-3xl">{t('landing.government_officials')}</h2>
+            <p className="mt-1 text-base text-slate-600">{t('landing.meet_city_leaders')}</p>
             <ul className="mt-6 divide-y divide-slate-300 border-y border-slate-300">
               {officials.map((person) => (
                 <li key={person.name} className="flex items-center justify-between gap-4 py-5">
                   <div>
-                    <p className="text-xl font-bold">{person.name}</p>
-                    <p className="text-lg text-slate-600">{person.title}</p>
+                    <p className="text-lg font-bold">{person.name}</p>
+                    <p className="text-base text-slate-600">{person.title}</p>
                   </div>
                   <p className="shrink-0 text-slate-500">{person.phone}</p>
                 </li>
@@ -275,12 +276,12 @@ export default function Home() {
             </ul>
           </div>
           <div>
-            <h2 className="text-3xl font-bold sm:text-4xl">{t('landing.updates')}</h2>
-            <ul className="mt-6 divide-y divide-slate-300 border-y border-slate-300 lg:mt-[3.35rem]">
+            <h2 className="text-2xl font-bold sm:text-3xl">{t('landing.updates')}</h2>
+            <ul className="mt-6 divide-y divide-slate-300 border-y border-slate-300 lg:mt-[3.25rem]">
               {updates.map((update) => (
                 <li key={update.title} className="py-5">
-                  <p className="text-xl font-bold">{update.title}</p>
-                  <p className="text-lg text-slate-600">{update.time}</p>
+                  <p className="text-lg font-bold">{update.title}</p>
+                  <p className="text-base text-slate-600">{update.time}</p>
                 </li>
               ))}
             </ul>
@@ -289,13 +290,13 @@ export default function Home() {
       </section>
 
       {/* Help */}
-      <section className="bg-blue-600 py-16 text-white sm:py-24">
+      <section className="bg-blue-600 py-14 text-white sm:py-20">
         <div className={container}>
-          <h2 className="text-3xl font-bold sm:text-4xl">{t('landing.citizen_assistance')}</h2>
-          <p className="mt-1 text-xl text-blue-50">{t('landing.need_help_call')}</p>
+          <h2 className="text-2xl font-bold sm:text-3xl">{t('landing.citizen_assistance')}</h2>
+          <p className="mt-1 text-lg text-blue-50">{t('landing.need_help_call')}</p>
           <div className="mt-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <p><span className="block text-xl text-blue-50">{t('landing.citizens_helpline')}</span><span className="help-figure">1800-123-456</span></p>
-            <p><span className="block text-xl text-blue-50">{t('landing.emergency')}</span><span className="help-figure text-marigold">112</span></p>
+            <p><span className="block text-lg text-blue-50">{t('landing.citizens_helpline')}</span><span className="help-figure">1800-123-456</span></p>
+            <p><span className="block text-lg text-blue-50">{t('landing.emergency')}</span><span className="help-figure">112</span></p>
           </div>
         </div>
       </section>

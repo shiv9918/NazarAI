@@ -207,7 +207,7 @@ export default function CitizenDashboard() {
         subtitle={t('citizen_dashboard.subtitle')}
         aside={(
           <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-2.5 text-slate-900">
-            <Award size={24} className="text-marigold-deep" />
+            <Award size={24} className="text-blue-600" />
             <div className="leading-tight">
               <div className="text-sm text-slate-600">{t('citizen_dashboard.points')}</div>
               <div className="font-display text-xl font-bold">{stats?.points || 0}</div>

@@ -46,6 +46,7 @@ export default function Login() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'citizen' | 'municipal' | 'department'>('citizen');
   const [selectedDept, setSelectedDept] = useState('');
+  const [staffCode, setStaffCode] = useState('');
   const [view, setView] = useState<'login' | 'forgot' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -215,6 +216,7 @@ export default function Login() {
         phone: phone.trim() || null,
         password,
         role,
+        staffCode: role === 'citizen' ? null : staffCode.trim(),
         department: role === 'department' ? selectedDept : null,
       });
 
@@ -754,6 +756,22 @@ export default function Login() {
                           <option value="fire_services">{t('fire_services_dept')}</option>
                           <option value="sanitation">{t('sanitation_dept')}</option>
                         </select>
+                      </div>
+                    )}
+
+                    {portalTab !== 'citizen' && (
+                      <div className="space-y-2">
+                        <label htmlFor="staff-code" className="text-xs font-bold text-slate-400 ml-1 dark:text-slate-500">{t('staff_code')}</label>
+                        <input
+                          id="staff-code"
+                          type="password"
+                          required
+                          autoComplete="off"
+                          value={staffCode}
+                          onChange={(e) => setStaffCode(e.target.value)}
+                          className="w-full rounded-2xl border-none bg-slate-50 py-4 px-4 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500 transition-all outline-none dark:bg-slate-800 dark:text-white dark:ring-slate-700 dark:focus:ring-blue-400"
+                        />
+                        <p className="ml-1 text-xs text-slate-500 dark:text-slate-400">{t('staff_code_hint')}</p>
                       </div>
                     )}
 

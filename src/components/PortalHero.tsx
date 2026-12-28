@@ -18,7 +18,7 @@ const TOWERS: [number, number, number, string][] = [
 function Skyline() {
   return (
     <svg viewBox="0 0 800 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-full w-full">
-      <circle cx="640" cy="38" r="17" fill="#f7b52c" className="hidden md:block" />
+      <circle cx="640" cy="38" r="17" fill="#d8e9f6" className="hidden md:block" />
       {TOWERS.map(([x, w, h, fill], b) => (
         <g key={x}>
           <rect x={x} y={170 - h} width={w} height={h} fill={fill} />

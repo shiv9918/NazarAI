@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import imageCompression from 'browser-image-compression';
 import { getCurrentPosition, DEFAULT_FALLBACK_LOCATION } from '../utils/location';
-import { analyzeIssueImage } from '../services/geminiService';
+import { classifyPhoto } from '../services/photoClassifier';
 import { useAuth } from '../context/AuthContext';
 
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
@@ -41,81 +41,13 @@ const ISSUE_OPTIONS = [
   // Sanitation Department
   { id: 'garbage_overflow', name: 'Garbage Overflow', department: 'sanitation', severity: 6 },
   { id: 'illegal_dumping', name: 'Illegal Dumping', department: 'sanitation', severity: 9 },
+
+  // Municipal Administration
+  { id: 'park_broken_equipment', name: 'Broken Park Equipment', department: 'administration', severity: 5 },
+  { id: 'public_bench_broken', name: 'Broken Public Bench', department: 'administration', severity: 3 },
 ];
 
 const ALLOWED_ISSUE_TYPE_SET = new Set(ISSUE_OPTIONS.map((option) => option.id));
-
-const ISSUE_TYPE_NORMALIZATION: Record<string, string> = {
-  // PWD (Roads)
-  pothole: 'pothole',
-  potholes: 'pothole',
-  road: 'pothole',
-  road_damage: 'pothole',
-  road_crack: 'pothole',
-  
-  // Electricity
-  streetlight: 'broken_streetlight',
-  broken_streetlight: 'broken_streetlight',
-  street_light: 'broken_streetlight',
-  light_not_working: 'broken_streetlight',
-  light_outage: 'broken_streetlight',
-  hanging_wire: 'hanging_wire',
-  wire: 'hanging_wire',
-  electrical_wire: 'hanging_wire',
-  
-  // Water
-  water: 'water_leakage',
-  water_leakage: 'water_leakage',
-  leakage: 'water_leakage',
-  pipe_burst: 'water_leakage',
-  sewage_leak: 'water_leakage',
-  waterlogging: 'water_leakage',
-  
-  // Traffic Police
-  traffic: 'traffic_signal',
-  traffic_signal: 'traffic_signal',
-  signal: 'traffic_signal',
-  
-  // Forest Department
-  fallen_tree: 'fallen_tree',
-  tree: 'fallen_tree',
-  tree_gira: 'fallen_tree',
-  
-  // Fire Services
-  fire: 'fire',
-  accident: 'fire',
-  aag: 'fire',
-  
-  // Sanitation
-  garbage: 'garbage_overflow',
-  garbage_overflow: 'garbage_overflow',
-  illegal_dumping: 'illegal_dumping',
-  dumping: 'illegal_dumping',
-  dump: 'illegal_dumping',
-};
-
-function normalizeIssueType(issueType?: string | null): string | null {
-  if (!issueType) return null;
-  const normalized = issueType.trim().toLowerCase().replace(/\s+/g, '_');
-  if (ISSUE_TYPE_NORMALIZATION[normalized]) return ISSUE_TYPE_NORMALIZATION[normalized];
-  // fallback by contains words
-  if (normalized.includes('pothole')) return 'pothole';
-  if (normalized.includes('garbage')) return 'garbage_overflow';
-  if (normalized.includes('streetlight')) return 'broken_streetlight';
-  if (normalized.includes('water')) return 'water_leakage';
-  if (normalized.includes('dump')) return 'illegal_dumping';
-  if (normalized.includes('tree')) return 'fallen_tree';
-  if (normalized.includes('wire')) return 'hanging_wire';
-  if (normalized.includes('bench')) return 'public_bench_broken';
-
-  return null;
-}
-
-function getDepartmentFromIssueType(issueType?: string | null): string | null {
-  if (!issueType) return null;
-  const match = ISSUE_OPTIONS.find((option) => option.id === issueType);
-  return match?.department || null;
-}
 
 function formatIssueType(issueType: string | null | undefined) {
   if (!issueType) return 'Unknown';
@@ -160,112 +92,70 @@ export default function ReportIssue() {
   const [description, setDescription] = useState("");
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [invalidDetectionMessage, setInvalidDetectionMessage] = useState<string | null>(null);
-  const [manualIssueType, setManualIssueType] = useState<string>('');
+  const [reviewMessage, setReviewMessage] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const latestPhoto = useRef('');
+  const [chosenIssueType, setChosenIssueType] = useState<string>('');
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
   const handleDetectionNextStep = () => {
-    if (invalidDetectionMessage) {
-      if (!manualIssueType) {
-        return;
-      }
+    const chosen = ISSUE_OPTIONS.find((option) => option.id === chosenIssueType);
+    if (!chosen) return;
 
-      setDetection((prev: any) => ({
-        ...(prev || {}),
-        detected: true,
-        issueType: manualIssueType,
-        department: getDepartmentFromIssueType(manualIssueType),
-        confidence: Math.max(0.35, Number(prev?.confidence) || 0),
-        severity: Number(prev?.severity) || 6,
-      }));
-      setInvalidDetectionMessage(null);
-      detectLocation();
-    }
-
+    setDetection((prev: any) => ({
+      ...prev,
+      issueType: chosen.id,
+      department: chosen.department,
+      // Keep the scored severity only when the citizen agrees with the detected type.
+      severity: prev?.issueType === chosen.id ? prev.severity : chosen.severity,
+    }));
     setStep(3);
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && user) {
-      try {
-        // Image Compression - more aggressive for faster upload
-        const options = {
-          maxSizeMB: 0.3,
-          maxWidthOrHeight: 1024,
-          useWebWorker: true
-        };
-        const compressedFile = await imageCompression(file, options);
-        
-        const reader = new FileReader();
-        reader.onloadend = async () => {
-          const base64 = reader.result as string;
-          setImage(base64);
-          // Use a local data URL during submission.
-          setUploadedImageUrl(base64);
-          setIsAnalyzing(true);
-          setInvalidDetectionMessage(null);
-          setManualIssueType('');
-          setStep(2); // Move to detection step immediately to show loading
-
-          try {
-            const result = await analyzeIssueImage(base64);
-            let issueType = typeof result?.issueType === 'string' ? normalizeIssueType(result.issueType) : null;
-            const confidence = Math.max(0, Math.min(1, Number(result?.confidence) || 0));
-
-            if (!issueType && result?.detected && typeof result?.issueType === 'string') {
-              // keep original for debugging
-              issueType = normalizeIssueType(result.issueType);
-            }
-
-            const isAllowedIssue = Boolean(issueType && ALLOWED_ISSUE_TYPE_SET.has(issueType));
-            // Accept normalized issue type even if API's detected flag is missing/false.
-            const hasValidDetection = isAllowedIssue;
-
-            if (!hasValidDetection) {
-              setDetection({
-                ...result,
-                detected: false,
-                issueType: null,
-                department: null,
-                confidence: 0,
-                description: result?.description || 'This image does not match supported civic issue categories.',
-              });
-              setInvalidDetectionMessage('Invalid image. Please attach a valid civic issue image (pothole, garbage overflow, broken streetlight, water leakage, illegal dumping, fallen tree, hanging wire, park broken equipment, public bench broken).');
-              return;
-            }
-
-            setDetection({
-              ...result,
-              issueType,
-              department: getDepartmentFromIssueType(issueType) || result?.department || null,
-              confidence,
-            });
-            setInvalidDetectionMessage(null);
-            // Auto-detect location in background
-            detectLocation();
-          } catch (error) {
-            console.error("Analysis error:", error);
-            setDetection({
-              issueType: 'unknown',
-              confidence: 0,
-              severity: 5,
-              department: 'general',
-              description: 'Model scan failed. Please upload a clear civic issue image.'
-            });
-            setInvalidDetectionMessage('Invalid image. Please attach a valid civic issue image.');
-          } finally {
-            setIsAnalyzing(false);
-          }
-        };
-        reader.readAsDataURL(compressedFile);
-      } catch (error) {
-        console.error("Compression error:", error);
-      }
-    } else if (!user) {
+    if (!file) return;
+    if (!user) {
       alert("Please login first to report an issue.");
+      return;
     }
+
+    setUploadError(null);
+    let photo: string;
+    try {
+      // Shrink for a fast upload, and always send JPEG so any format the browser can open will work.
+      const compressedFile = await imageCompression(file, {
+        maxSizeMB: 0.3,
+        maxWidthOrHeight: 1024,
+        useWebWorker: true,
+        fileType: 'image/jpeg',
+      });
+      photo = await imageCompression.getDataUrlFromFile(compressedFile);
+    } catch (error) {
+      console.error("Compression error:", error);
+      setUploadError(t('photo_check.unreadable'));
+      return;
+    }
+
+    latestPhoto.current = photo;
+    setImage(photo);
+    setUploadedImageUrl(photo);
+    setDetection(null);
+    setReviewMessage(null);
+    setChosenIssueType('');
+    setIsAnalyzing(true);
+    setStep(2); // Move to detection step immediately to show loading
+
+    const result = await classifyPhoto(photo);
+    if (latestPhoto.current !== photo) return; // Retaken while the first photo was being checked.
+    setDetection(result);
+    setIsAnalyzing(false);
+
+    // The citizen always has the last word on the type; anything unsure also gets an explanation.
+    setChosenIssueType(result.issueType || '');
+    if (result.outcome !== 'confident') setReviewMessage(t(`photo_check.${result.outcome}`));
+    detectLocation(); // In the background, ready for the next step.
   };
 
   const detectLocation = async () => {
@@ -290,8 +180,8 @@ export default function ReportIssue() {
 
       setLocation({ lat, lng, address, ward, isFallback: false });
 
-      // Simulate Duplicate Detection (Real API would be better)
-      setIsDuplicate(Math.random() > 0.85);
+      // The backend checks for duplicates when the report is submitted.
+      setIsDuplicate(false);
     } catch (error) {
       // Live location truly unavailable (permission denied, no GPS, or the
       // reverse-geocoding call failed) - fall back to the default campus
@@ -372,7 +262,6 @@ export default function ReportIssue() {
 
         const type = selectedType;
         const severity = isDuplicate ? 10 : (detection?.severity || 5);
-        const aiAnalysis = `OpenCV pipeline summary for ${type.replace('_', ' ')}: Visual anomaly detected at reported location. Severity estimated at ${severity}/10. Priority: ${severity >= 8 ? 'Critical' : 'High'}.`;
 
         const reportData = {
           id: reportId,
@@ -386,7 +275,7 @@ export default function ReportIssue() {
           description: description,
           imageUrl: finalImageUrl,
           isDuplicate: isDuplicate,
-          aiDescription: aiAnalysis
+          aiDescription: detection?.description || null
         };
 
         const response = await fetch(`${API_BASE_URL}/api/reports`, {
@@ -487,8 +376,8 @@ export default function ReportIssue() {
             <div className="space-y-8">
               <label className="group relative flex flex-col items-center justify-center w-full h-72 cursor-pointer rounded-3xl bg-white transition-colors hover:bg-blue-50 focus-within:bg-blue-50 dark:bg-slate-900/50 dark:border-slate-800 dark:hover:border-blue-500 dark:hover:bg-slate-900/50">
                 <div className="viewfinder viewfinder-live absolute inset-4 flex flex-col items-center justify-center p-6 text-center">
-                  <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-marigold">
-                    <Camera className="text-slate-900" size={36} />
+                  <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-blue-600">
+                    <Camera className="text-white" size={36} />
                   </div>
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
                     {t('step1_upload_prompt')}
@@ -499,6 +388,7 @@ export default function ReportIssue() {
                 </div>
                 <input type="file" className="sr-only" accept="image/*" onChange={handleFileUpload} />
               </label>
+              {uploadError && <p role="alert" className="text-base font-semibold text-rose-700 dark:text-rose-400">{uploadError}</p>}
             </div>
           </motion.div>
         )}
@@ -537,43 +427,44 @@ export default function ReportIssue() {
                   <div>
                     <div className="text-xs font-black text-blue-600 capitalize mb-1">Model Detection</div>
                     <h3 className="text-2xl font-black text-slate-900 dark:text-white capitalize">
-                      {detection?.issueType ? formatIssueType(detection.issueType) : 'Invalid Image'}
+                      {detection?.issueType ? formatIssueType(detection.issueType) : t(`photo_check.title_${detection?.outcome === 'unavailable' ? 'unavailable' : 'no_issue'}`)}
                     </h3>
                   </div>
-                  <div className="text-right">
-                    <div className="text-xs font-black text-emerald-600 capitalize mb-1">Detection Accuracy</div>
-                    <div className="text-3xl font-black text-emerald-500">
-                      {Math.round((detection?.confidence || 0) * 100)}%
+                  {detection?.issueType && (
+                    <div className="text-right">
+                      <div className="text-xs font-black text-emerald-600 capitalize mb-1">Detection Accuracy</div>
+                      <div className="text-3xl font-black text-emerald-500">
+                        {Math.round((detection?.confidence || 0) * 100)}%
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
-                {invalidDetectionMessage && (
-                  <div className="flex items-start gap-3 p-3 bg-rose-50 rounded-xl mb-4 dark:bg-rose-900/20">
-                    <AlertCircle className="text-rose-600 mt-0.5" size={18} />
-                    <p className="text-xs font-bold text-rose-700 dark:text-rose-400">
-                      {invalidDetectionMessage}
+                {reviewMessage && (
+                  <div className="flex items-start gap-3 p-3 bg-slate-100 rounded-xl mb-4 dark:bg-slate-800">
+                    <AlertCircle className="mt-0.5 shrink-0 text-slate-600 dark:text-slate-300" size={18} />
+                    <p className="text-sm text-slate-700 dark:text-slate-200">
+                      {reviewMessage}
                     </p>
                   </div>
                 )}
 
-                {invalidDetectionMessage && (
-                  <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 dark:border-blue-900/40 dark:bg-blue-900/20">
-                    <p className="mb-2 text-xs font-bold text-blue-700 dark:text-blue-300">
-                      Select issue type manually to continue:
-                    </p>
-                    <select
-                      value={manualIssueType}
-                      onChange={(e) => setManualIssueType(e.target.value)}
-                      className="w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 dark:border-blue-800 dark:bg-slate-900 dark:text-slate-100"
-                    >
-                      <option value="">Select issue type...</option>
-                      {ISSUE_OPTIONS.map((option) => (
-                        <option key={option.id} value={option.id}>{option.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 dark:border-blue-900/40 dark:bg-blue-900/20">
+                  <p className="mb-2 text-xs font-bold text-blue-700 dark:text-blue-300">
+                    {t(reviewMessage ? 'photo_check.choose' : 'photo_check.change')}
+                  </p>
+                  <select
+                    aria-label={t('photo_check.choose')}
+                    value={chosenIssueType}
+                    onChange={(e) => setChosenIssueType(e.target.value)}
+                    className="w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 dark:border-blue-800 dark:bg-slate-900 dark:text-slate-100"
+                  >
+                    <option value="">Select issue type...</option>
+                    {ISSUE_OPTIONS.map((option) => (
+                      <option key={option.id} value={option.id}>{option.name}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
             )}
 
@@ -586,7 +477,7 @@ export default function ReportIssue() {
               </button>
               <button
                 onClick={handleDetectionNextStep}
-                disabled={isAnalyzing || (Boolean(invalidDetectionMessage) && !manualIssueType)}
+                disabled={isAnalyzing || !chosenIssueType}
                 className="flex-2 py-4 rounded-2xl bg-blue-600 text-white font-bold shadow-xl hover:bg-blue-700 transition-all disabled:opacity-50"
               >
                 {t('next_step')}
@@ -885,7 +776,7 @@ export default function ReportIssue() {
               
               <div className="relative z-10">
                 <div className="text-xs font-black text-slate-500 capitalize mb-4">Complaint ID</div>
-                <div className="break-words text-3xl sm:text-5xl font-black text-marigold mb-10 tabular-nums">
+                <div className="break-words text-3xl sm:text-5xl font-black text-sky mb-10 tabular-nums">
                   {complaintId}
                 </div>
                 

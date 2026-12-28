@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
+import PortalFooter from './PortalFooter';
 
 export interface PortalLink {
   name: string;
@@ -50,16 +51,17 @@ export default function PortalShell({ title, links, children }: PortalShellProps
         </div>
       </aside>
 
-      <div className={`min-w-0 flex-1 px-4 py-6 sm:px-6 lg:p-8`}>
+      <div className="flex min-w-0 flex-1 flex-col">
         <motion.div
           key={pathname}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto max-w-6xl"
+          className="w-full flex-1 px-4 py-6 sm:px-6 lg:p-8"
         >
-          {children}
+          <div className="mx-auto max-w-6xl">{children}</div>
         </motion.div>
+        <PortalFooter aboveTabBar={hasTabs} />
       </div>
 
       {hasTabs && (
@@ -80,7 +82,7 @@ export default function PortalShell({ title, links, children }: PortalShellProps
                     : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                {active && <motion.span layoutId="tab-active" transition={GLIDE} className="absolute inset-x-3 top-0 h-1 rounded-b-full bg-marigold" />}
+                {active && <motion.span layoutId="tab-active" transition={GLIDE} className="absolute inset-x-3 top-0 h-1 rounded-b-full bg-blue-600" />}
                 {link.icon}
                 {link.name}
               </Link>

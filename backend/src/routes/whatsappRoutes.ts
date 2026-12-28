@@ -7,6 +7,7 @@ import { pool } from '../config/db';
 import { env } from '../config/env';
 import { assignDepartment } from '../utils/reportAssignment';
 import { detectIssueFromImage } from '../services/geminiVision';
+import { requireTwilioSignature } from '../utils/twilioSignature';
 import { sendTwilioWhatsAppMessage, sendTwilioWhatsAppMessageDetailed } from '../services/twilioWhatsapp';
 import { handleIncomingResolutionFeedback, handleReopenedComplaintDetailedFeedback } from '../services/whatsappResolutionFlow';
 import { reverseGeocodeCoordinates } from '../services/geocodingService';
@@ -480,85 +481,6 @@ type ProcessingPayload = {
   citizen: DbCitizen;
 };
 
-// Issue types that are allowed to come in through the WhatsApp flow.
-const WHATSAPP_ALLOWED_ISSUE_TYPES = new Set([
-  'pothole',
-  'garbage_overflow',
-  'broken_streetlight',
-  'water_leakage',
-  'illegal_dumping',
-  'fallen_tree',
-  'hanging_wire',
-  'park_broken_equipment',
-  'public_bench_broken',
-]);
-
-// Maps other spellings of an issue type to the standard WhatsApp issue type.
-const WHATSAPP_ISSUE_TYPE_ALIASES: Record<string, string> = {
-  garbage: 'garbage_overflow',
-  garbage_overflow: 'garbage_overflow',
-  illegal_dump: 'illegal_dumping',
-  illegal_dumping: 'illegal_dumping',
-  pothole: 'pothole',
-  broken_streetlight: 'broken_streetlight',
-  water_leakage: 'water_leakage',
-  tree: 'fallen_tree',
-  tree_gira: 'fallen_tree',
-  fallen_tree: 'fallen_tree',
-  hanging_wire: 'hanging_wire',
-  park_broken_equipment: 'park_broken_equipment',
-  public_bench_broken: 'public_bench_broken',
-};
-
-// Which department should get each WhatsApp-reported issue type.
-const WHATSAPP_ISSUE_TO_DEPARTMENT: Record<string, string> = {
-  pothole: 'pwd',
-  garbage_overflow: 'sanitation',
-  broken_streetlight: 'bses',
-  water_leakage: 'djb',
-  illegal_dumping: 'sanitation',
-  fallen_tree: 'forest_dept',
-  hanging_wire: 'bses',
-  // Kept under administration until dedicated department mapping is introduced.
-  park_broken_equipment: 'administration',
-  public_bench_broken: 'administration',
-};
-
-// Guess the issue type from the citizen's own message text (English/Hindi keywords).
-function inferWhatsappIssueTypeFromText(text: string) {
-  const t = text.toLowerCase();
-
-  if (/(water|leak|leakage|pipe|pipeline|sewage|drain|pani|nal)/i.test(t)) return 'water_leakage';
-  if (/(pothole|potholes|gaddha|road\s*crack|road\s*damage|sadak)/i.test(t)) return 'pothole';
-  if (/(street\s*light|streetlight|light\s*out|not\s*working\s*light|bijli)/i.test(t)) return 'broken_streetlight';
-  if (/(garbage|trash|waste|kachra|litter|dustbin)/i.test(t)) return 'garbage_overflow';
-  if (/(illegal\s*dump|dumping|debris|construction\s*waste|malba)/i.test(t)) return 'illegal_dumping';
-  if (/(fallen\s*tree|tree\s*fallen|ped\s*gira|tree\s*down)/i.test(t)) return 'fallen_tree';
-  if (/(hanging\s*wire|loose\s*wire|wire\s*down|bijli\s*taar)/i.test(t)) return 'hanging_wire';
-
-  return null;
-}
-
-// Clean up a raw issue type into one of the allowed WhatsApp issue types, or null if invalid.
-function normalizeWhatsappIssueType(rawType: string | null | undefined) {
-  if (!rawType) {
-    return null;
-  }
-
-  const normalized = rawType.toLowerCase().trim().replace(/\s+/g, '_');
-  const canonical = WHATSAPP_ISSUE_TYPE_ALIASES[normalized] || normalized;
-  if (!WHATSAPP_ALLOWED_ISSUE_TYPES.has(canonical)) {
-    return null;
-  }
-
-  return canonical;
-}
-
-// Get the department for an issue type, falling back to the general assignment logic.
-function getWhatsappDepartmentFromIssueType(issueType: string) {
-  return WHATSAPP_ISSUE_TO_DEPARTMENT[issueType] || assignDepartment(issueType, null);
-}
-
 // Load the citizen's in-progress WhatsApp report session, if one exists.
 async function getWhatsappSession(citizenId: string, fromPhone: string) {
   const result = await pool.query<DbWhatsappSession>(
@@ -672,7 +594,7 @@ async function processIncomingWhatsappReport(payload: ProcessingPayload) {
   console.log('[WhatsApp] Gemini detection result', {
     issueType: detection.issueType,
     severity: detection.severity,
-    aiDescription: detection.aiDescription?.slice(0, 160),
+    aiDescription: detection.aiDescription.slice(0, 160),
     confidence: detection.confidence,
     diagnosticCode: detection.diagnosticCode,
     geminiStatus: detection.geminiStatus,
@@ -680,8 +602,8 @@ async function processIncomingWhatsappReport(payload: ProcessingPayload) {
     hasGeminiKey: Boolean(env.geminiApiKey),
   });
 
-  // If the AI wasn't confident, ask for a clearer photo instead of guessing.
-  if (detection.diagnosticCode === 'low_confidence' || (typeof detection.confidence === 'number' && detection.confidence < 0.75)) {
+  // The AI saw the photo but wasn't confident: ask for a clearer one instead of guessing.
+  if (detection.diagnosticCode === 'low_confidence' || detection.diagnosticCode === 'no_issue_found') {
     await clearWhatsappSession(payload.citizen.id, normalizePhone(stripWhatsappPrefix(payload.from)));
     await sendTwilioWhatsAppMessage({
       to: payload.from,
@@ -690,28 +612,14 @@ async function processIncomingWhatsappReport(payload: ProcessingPayload) {
     return;
   }
 
-  // If the AI's answer doesn't map to a valid type, try guessing from the citizen's own text.
-  let normalizedIssueType = normalizeWhatsappIssueType(detection.issueType);
-  if (!normalizedIssueType) {
-    normalizedIssueType = inferWhatsappIssueTypeFromText(payload.bodyText || '');
-  }
-
-  // Still nothing usable: tell the citizen why and stop (with a specific reason if we know it).
-  if (!normalizedIssueType) {
-    let classificationMessage = 'I could not confidently identify the issue from this image. Please upload a clearer photo of the issue and send it again.';
-
-    if (detection.diagnosticCode === 'missing_api_key') {
-      classificationMessage = 'AI classification is temporarily unavailable (server key missing). Please upload a clearer photo of the issue and send it again.';
-    } else if (detection.diagnosticCode === 'gemini_quota_exceeded') {
-      classificationMessage = 'AI image limit is currently reached. Please upload a clearer photo of the issue and send it again.';
-    } else if (detection.diagnosticCode === 'gemini_access_denied') {
-      classificationMessage = 'AI service authentication failed temporarily. Please upload a clearer photo of the issue and send it again.';
-    }
-
+  // The AI could not look at the photo and the citizen's text gave no clue either.
+  // The photo is not at fault here, so don't ask for a better one.
+  const issueType = detection.issueType;
+  if (issueType === 'unknown') {
     await clearWhatsappSession(payload.citizen.id, normalizePhone(stripWhatsappPrefix(payload.from)));
     await sendTwilioWhatsAppMessage({
       to: payload.from,
-      message: classificationMessage,
+      message: 'Photo checking is temporarily unavailable. Please send your report again in a few minutes, and name the issue in your message (for example: pothole, garbage, water leak).',
     });
     return;
   }
@@ -754,7 +662,7 @@ async function processIncomingWhatsappReport(payload: ProcessingPayload) {
   }
 
   // No duplicate found: work out the department and save the new report.
-  const assignedDepartment = getWhatsappDepartmentFromIssueType(normalizedIssueType);
+  const assignedDepartment = assignDepartment(issueType);
   const citizenName = `${payload.citizen.first_name} ${payload.citizen.last_name}`.trim();
 
   const inserted = await pool.query<{ id: string; complaint_code: string }>(
@@ -805,7 +713,7 @@ async function processIncomingWhatsappReport(payload: ProcessingPayload) {
         || LPAD(COALESCE(complaint_number, 0)::text, 6, '0')
       ) AS complaint_code`,
     [
-      normalizedIssueType,
+      issueType,
       detection.severity,
       payload.lat,
       payload.lng,
@@ -817,7 +725,7 @@ async function processIncomingWhatsappReport(payload: ProcessingPayload) {
       citizenName,
       payload.citizen.email,
       payload.citizen.phone,
-      detection.aiDescription,
+      detection.aiDescription || null,
     ]
   );
 
@@ -832,7 +740,7 @@ async function processIncomingWhatsappReport(payload: ProcessingPayload) {
     : selectedTrackBase;
   const trackBaseUrl = safeTrackBase.replace(/\/$/, '');
   const trackUrl = `${trackBaseUrl}/track?id=${encodeURIComponent(complaintCode || '')}`;
-  const confirmationMessage = `Thanks! Your report has been registered. Complaint ID: ${complaintCode}. Issue type: ${normalizedIssueType}. Assigned department: ${assignedDepartment}. Track your report: ${trackUrl}`;
+  const confirmationMessage = `Thanks! Your report has been registered. Complaint ID: ${complaintCode}. Issue type: ${issueType}. Assigned department: ${assignedDepartment}. Track your report: ${trackUrl}`;
   const confirmationResult = await sendTwilioWhatsAppMessageDetailed({
     to: payload.from,
     message: confirmationMessage,
@@ -851,7 +759,7 @@ async function processIncomingWhatsappReport(payload: ProcessingPayload) {
 
     const shortRetry = await sendTwilioWhatsAppMessageDetailed({
       to: payload.from,
-      message: `Complaint registered. ID: ${complaintCode}. Type: ${normalizedIssueType}. Dept: ${assignedDepartment}.`,
+      message: `Complaint registered. ID: ${complaintCode}. Type: ${issueType}. Dept: ${assignedDepartment}.`,
     });
 
     if (!shortRetry.ok && (shortRetry.internalReason === 'TWILIO_RATE_LIMITED' || shortRetry.providerCode === 20429 || shortRetry.httpStatus === 429)) {
@@ -871,7 +779,7 @@ const router = Router();
 // The single webhook Twilio calls for every incoming WhatsApp message. It routes the
 // message to the right handler: status check, feedback reply, or the step-by-step
 // "send photo, then location" report flow.
-router.post('/webhook', async (req, res) => {
+router.post('/webhook', requireTwilioSignature, async (req, res) => {
   const from = String(req.body?.From || '');
   const bodyText = String(req.body?.Body || '');
   const mediaCount = Number(req.body?.NumMedia || '0');

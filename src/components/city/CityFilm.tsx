@@ -16,7 +16,7 @@ const MARKERS: { spot: SpotName; key: string; tone: string; show: (p: number) =>
   { spot: 'garbage', key: 'garbage', tone: '#ff5a45', show: (p) => 1 - band(p, 0.3, 0.6) },
   { spot: 'streetlight', key: 'streetlight', tone: '#ff5a45', show: (p) => 1 - band(p, 0.3, 0.6) },
   { spot: 'water', key: 'water', tone: '#ff5a45', show: (p) => 1 - band(p, 0.3, 0.6) },
-  { spot: 'department', key: 'department', tone: '#f7b52c', show: (p) => band(p, 3.6, 3.9) * (1 - band(p, 4.3, 4.6)) },
+  { spot: 'department', key: 'department', tone: '#5fd0ff', show: (p) => band(p, 3.6, 3.9) * (1 - band(p, 4.3, 4.6)) },
 ];
 
 export default function CityFilm({ track }: CityFilmProps) {
@@ -101,6 +101,7 @@ export default function CityFilm({ track }: CityFilmProps) {
         const close = m.spot === 'pothole' ? 1 + band(p, 0.3, 1) * 1.5 : 1;
         el.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
         el.style.setProperty('--grow', String(close));
+        el.style.setProperty('--x', `${point.x}px`);
       });
       if (!shown) { shown = true; setReady(true); }
       if (!still) wake();
